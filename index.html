@@ -93,6 +93,7 @@ h3{font-size:11.5px;margin:16px 0 8px;font-weight:600;color:var(--mut);text-tran
 #pills{top:10px;left:50%;transform:translateX(-50%);display:flex;gap:6px}
 .pill{background:#fff;border:1px solid var(--line);border-radius:14px;padding:4px 12px;font-size:12px;cursor:pointer;white-space:nowrap;box-shadow:0 1px 3px rgba(0,0,0,.05)}
 .pill.warn{border-color:#f3c79f;color:#a2520d}.pill.err{border-color:#f0a8a8;color:#a32d2d;font-weight:600}.pill.ok{border-color:#c0dd97;color:#27500A;cursor:default}
+#legend .lseg{display:flex;gap:2px;background:#f0f3f6;border-radius:7px;padding:2px}#legend .lseg button{border:none;background:transparent;padding:3px 9px;font-size:12px;color:var(--mut);border-radius:5px}#legend .lseg button.on{background:#fff;color:var(--navy);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.08)}
 #legend{left:10px;bottom:10px;background:#fff;border:1px solid var(--line);border-radius:9px;padding:6px 11px;display:flex;gap:12px;font-size:12px;color:var(--mut);align-items:center}
 #zoom{right:10px;bottom:10px;background:#fff;border:1px solid var(--line);border-radius:9px;display:flex;flex-direction:column;overflow:hidden}
 #zoom button{border:none;border-radius:0;width:34px;height:32px;padding:0;font-size:17px}
@@ -168,7 +169,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
   <div class="tsep"></div>
   <button class="tb" onclick="undo()" title="Annuler (Ctrl+Z)" id="btnUndo"></button>
   <button class="tb" onclick="redo()" title="Rétablir (Ctrl+Y)" id="btnRedo"></button>
-  <button class="tpdf" onclick="printPDF()" id="btnPdf"></button>
+  <button class="tpdf" onclick="openPdf()" id="btnPdf"></button>
 </div>
 
 <div id="app">
@@ -177,7 +178,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
   <div id="center">
     <div id="cvwrap"><svg id="cv"></svg>
       <div id="pills" class="ov"></div><div id="anglebox" class="ov hide"></div>
-      <div id="legend" class="ov"><span><span class="sw" style="border-color:#378ADD"></span> EF</span><span><span class="sw" style="border-color:#E24B4A"></span> EC</span><span><span class="sw" style="border-color:#5F5E5A;border-top-style:dashed"></span> Évac.</span><span id="st_zoom"></span></div>
+      <div id="legend" class="ov"></div>
       <div id="zoom" class="ov"><button onclick="zoomBy(1.25)" title="Zoom avant">+</button><button onclick="zoomBy(.8)" title="Zoom arrière">−</button><button onclick="fitView()" title="Tout voir (F)" id="btnFit"></button></div>
       <div id="banner" class="banner hide"></div></div>
     <div id="page" class="hide"></div>
@@ -335,6 +336,9 @@ function save(){if(!PJ)return;PJ.updated=Date.now();clearTimeout(saveT);saveT=se
 let PJ=null,LV=null,step='trace';
 let view={k:60,tx:200,ty:120};
 let tool='select',placeType=null,ghost={rot:0,mir:false},sel=null; // sel:{kind:'item'|'pipe',id}
+let layer='all';const LAYERN={all:['EF','EC','EV'],alim:['EF','EC'],evac:['EV']};const vis=n=>LAYERN[layer].includes(n);
+function setLayer(l){layer=l;if(sel&&sel.kind==='pipe'){const pp=PJ.pipes.find(q=>q.id===sel.id);if(pp&&!vis(pp.net)){sel=null;renderProps()}}if(draft&&!vis(draft.net))draft=null;renderLegend();renderWorld()}
+function layerFor(net){if(vis(net))return;setLayer(net==='EV'?'evac':'alim')}
 let curNet='EF',angleModes={EF:90,EC:90,EV:'com'},showLabels=true,showUnder=false;
 let draft=null,mouse={x:0,y:0},snapI=null,drag=null,calib=null,spaceDown=false,hoverPort=null;
 let UNDO=[],REDO=[],srcCache={};
@@ -511,7 +515,7 @@ function pipeSVG(pp,o={}){
 }
 function portsSVG(it,o={}){
   const k=o.k||view.k;let s='';
-  portsOf(it).forEach(p=>{const w=pw(it,p),n=NETS[p.net],c=conns(it.id,p.id);
+  portsOf(it).forEach(p=>{if(o.nets&&!o.nets.includes(p.net))return;const w=pw(it,p),n=NETS[p.net],c=conns(it.id,p.id);
     const r=(o.print?2.2:(p.multi?5:4.5))/k;
     if(o.print){ if(!DEFS[it.type].riser&&!p.multi) s+=`<circle cx="${w.x}" cy="${w.y}" r="${r}" fill="${n.color}" stroke="none"/>`; return;}
     const free=c===0;
@@ -531,19 +535,19 @@ function renderWorld(){
     s+=`<g pointer-events="none">${g}</g>`}
   if(L.plan&&L.plan.src){const p=L.plan;s+=`<image href="${p.src}" x="${p.ox||0}" y="${p.oy||0}" width="${p.w/p.ppm}" height="${p.h/p.ppm}" opacity="${p.op??.6}" preserveAspectRatio="none" style="pointer-events:none"/>`}
   if(showUnder){const i=PJ.levels.findIndex(l=>l.id===LV);if(i>0){const u=PJ.levels[i-1].id;s+=`<g opacity=".22" pointer-events="none">${pipesL(u).map(pp=>pipeSVG(pp)).join('')}${itemsL(u).map(it=>itemSVG(it)).join('')}</g>`}}
-  const pipes=pipesL(LV),items=itemsL(LV);
+  const allP=pipesL(LV),pipes=allP.filter(p=>vis(p.net)),items=itemsL(LV);
   const ovl=overlaps(LV);
   items.forEach(it=>{const isS=sel&&sel.kind==='item'&&sel.id===it.id;s+=itemSVG(it,{attr:`data-item="${it.id}" style="cursor:${tool==='select'?'move':'default'}"`});
     if(ovl.includes(it.id)){const b=footAABB(it,.03);s+=`<rect x="${b.x0}" y="${b.y0}" width="${b.x1-b.x0}" height="${b.y1-b.y0}" fill="#E24B4A" fill-opacity=".08" stroke="#E24B4A" stroke-width="1.6" stroke-dasharray="4 3" pointer-events="none"/>`}
     if(isS){const b=bboxItem(it);s+=`<rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" fill="none" stroke="#E8761A" stroke-width="1.4" stroke-dasharray="5 3" pointer-events="none"/>`}});
   pipes.forEach(pp=>{s+=pipeSVG(pp,{interactive:tool==='select',selected:sel&&sel.kind==='pipe'&&sel.id===pp.id})});
   s+=arrowsSVG(pipes,7.5/k);
-  if(PJ.info.siph!==false)s+=siphSVG(items,6.5/k);
+  if(PJ.info.siph!==false&&vis('EV'))s+=siphSVG(items,6.5/k);
   if(showLabels)s+=labelsSVG(pipes,items,10.5/k);
   {const pl=[];items.forEach(it=>s+=itemLabel(it,Math.max(11/k,.06),pl))}
-  items.forEach(it=>s+=portsSVG(it));
+  items.forEach(it=>s+=portsSVG(it,{nets:LAYERN[layer]}));
   pipes.forEach(pp=>nonStd(pp).forEach(v=>s+=`<circle cx="${v.x}" cy="${v.y}" r="${6/k}" fill="none" stroke="#E8761A" stroke-width="2.2" pointer-events="none"/>`));
-  const iss=issues(LV);iss.forEach(x=>s+=`<g pointer-events="none"><circle cx="${x.pt.x}" cy="${x.pt.y}" r="${9/k}" fill="#E24B4A" stroke="#fff" stroke-width="2"/><text x="${x.pt.x}" y="${x.pt.y+4.5/k}" font-size="${13/k}" text-anchor="middle" fill="#fff" font-family="Arial" font-weight="bold">!</text></g>`);
+  const issAll=issues(LV),iss=issAll.filter(x=>{const pp=PJ.pipes.find(q=>q.id===x.pipe);return!pp||vis(pp.net)});iss.forEach(x=>s+=`<g pointer-events="none"><circle cx="${x.pt.x}" cy="${x.pt.y}" r="${9/k}" fill="#E24B4A" stroke="#fff" stroke-width="2"/><text x="${x.pt.x}" y="${x.pt.y+4.5/k}" font-size="${13/k}" text-anchor="middle" fill="#fff" font-family="Arial" font-weight="bold">!</text></g>`);
   if(sel&&sel.kind==='pipe'&&tool==='select'){const pp=PJ.pipes.find(q=>q.id===sel.id);if(pp)pp.pts.forEach((p,i)=>{const att=(i===0&&pp.from)||(i===pp.pts.length-1&&pp.to);if(!att)s+=`<rect x="${p.x-4/k}" y="${p.y-4/k}" width="${8/k}" height="${8/k}" fill="#fff" stroke="#E8761A" stroke-width="1.6" data-vtx="${i}" style="cursor:grab"/>`})}
   if(draft&&draft.pair){const pts=draft.pts.concat(draft.preview?draft.preview:[]);if(pts.length>1){const o=offsetPts(pts,PAIRD);s+=`<polyline points="${[draft.pair.start].concat(o.slice(1)).map(p=>p.x+','+p.y).join(' ')}" fill="none" stroke="${NETS[draft.pair.net].color}" stroke-width="2" opacity=".6" pointer-events="none"/>`}}
   if(draft){const n=NETS[draft.net];const pts=draft.pts.concat(draft.preview?draft.preview:[]);s+=`<polyline points="${pts.map(p=>p.x+','+p.y).join(' ')}" fill="none" stroke="${n.color}" stroke-width="${n.w}" stroke-dasharray="${n.dash}" stroke-linejoin="round" opacity=".85" pointer-events="none"/>`;
@@ -555,12 +559,13 @@ function renderWorld(){
   if(calib){calib.pts.forEach(p=>s+=`<circle cx="${p.x}" cy="${p.y}" r="${5/k}" fill="#E8761A"/>`);const b=calib.pts.length===1?[calib.pts[0],mouse]:calib.pts;if(b.length===2)s+=`<line x1="${b[0].x}" y1="${b[0].y}" x2="${b[1].x}" y2="${b[1].y}" stroke="#E8761A" stroke-width="2" stroke-dasharray="6 3"/>`}
   s+='</g>';
   $('#cv').innerHTML=s;
-  $('#st_zoom').textContent='· '+Math.round(k)+' px/m';
-  const nf=freePorts().filter(f=>!f.p.multi&&!f.p.spare).length;let ph='';
+  {const z=$('#st_zoom');if(z)z.textContent='· '+Math.round(k)+' px/m'}
+  const nf=freePorts().filter(f=>!f.p.multi&&!f.p.spare&&vis(f.p.net)).length;let ph='';
   if(iss.length)ph+=`<span class="pill err" onclick="cycleIssue()" title="Aller à l’erreur suivante">${iss.length} erreur${iss.length>1?'s':''}</span>`;
   if(ovl.length)ph+=`<span class="pill err" onclick="cycleOvl()">${ovl.length} appareils se chevauchent</span>`;
   if(nf)ph+=`<span class="pill warn" onclick="cycleFree()" title="Aller au point suivant">${nf} point${nf>1?'s':''} à raccorder</span>`;
   if(!ph&&items.length)ph=`<span class="pill ok">Tout est raccordé</span>`;
+  const other=issAll.length-iss.length;if(other)ph+=`<span class="pill" onclick="setLayer('all')" title="Afficher les deux calques">+${other} dans l’autre calque</span>`;
   $('#pills').innerHTML=ph;
   const ban=$('#banner');
   if(step!=='projet'&&step!=='metre'&&L.plan&&!L.plan.cal){ban.textContent='Plan non étalonné — passez par l’étape Échelle pour des longueurs justes';ban.classList.remove('hide')}else ban.classList.add('hide');
@@ -585,14 +590,14 @@ function setTool(t,pt){tool=t;placeType=pt||null;if(t!=='pipe')draft=null;ghost=
 function findSnap(p,net,o={}){
   const k=view.k,tp=16/k,tl=10/k;let best=null;
   itemsL(LV).forEach(it=>portsOf(it).forEach(q=>{
-    if(net&&q.net!==net)return;
+    if(net&&q.net!==net)return;if(!vis(q.net))return;
     if(o.exclude&&o.exclude.item===it.id&&o.exclude.port===q.id)return;
     if(!q.multi&&conns(it.id,q.id)>0)return;
     if(o.noOutlet&&q.net==='EV'&&!q.multi)return;
     const w=pw(it,q),d=dist(w,p);if(d<tp&&(!best||d<best.d))best={d,pt:w,port:{item:it.id,port:q.id},pd:q}}));
   if(best)return best;
   const nn=net||curNet;
-  pipesL(LV).forEach(pp=>{if(pp.net!==nn)return;const r=nearestOnPipe(p,pp);if(r&&r.d<tl&&(!best||r.d<best.d))best={d:r.d,pt:r.pt,pipe:{pipe:pp.id},pp}});
+  pipesL(LV).forEach(pp=>{if(pp.net!==nn||!vis(pp.net))return;const r=nearestOnPipe(p,pp);if(r&&r.d<tl&&(!best||r.d<best.d))best={d:r.d,pt:r.pt,pipe:{pipe:pp.id},pp}});
   return best;
 }
 function constrain(a,p,free,prev,net){
@@ -675,7 +680,7 @@ function finishPair(t,e){
   save();draft=null;snapI=null;setHint(t.b?'Paire EF + EC tracée.':'Cet appareil n’a qu’une arrivée : un seul tuyau est posé.');renderWorld();if(!sel)renderProps();
 }
 function pipeClick(p,e){
-  const free=e.shiftKey;
+  const free=e.shiftKey;if(!draft&&!pairMode&&!vis(curNet))layerFor(curNet);
   if(!draft&&pairMode){
     const s=findSnap(p,null);
     if(!(s&&s.port&&s.pd.net!=='EV')){setHint('Mode paire : cliquez un départ de nourrice (EF ou EC) pour commencer.');return}
@@ -818,9 +823,9 @@ function mirSel(){if(tool==='place'){ghost.mir=!ghost.mir;memGhost();renderWorld
 function selItem(){return sel&&sel.kind==='item'?PJ.items.find(i=>i.id===sel.id):null}
 function selPipe(){return sel&&sel.kind==='pipe'?PJ.pipes.find(i=>i.id===sel.id):null}
 function focusPt(w){const r=cv().getBoundingClientRect();view.k=Math.max(view.k,150);view.tx=r.width/2-w.x*view.k;view.ty=r.height/2-w.y*view.k}
-function cycleIssue(){const a=issues(LV);if(!a.length)return;cycleIssue.i=((cycleIssue.i??-1)+1)%a.length;const x=a[cycleIssue.i];focusPt(x.pt);sel={kind:'pipe',id:x.pipe};if(tool!=='select')setTool('select');renderProps();renderWorld()}
+function cycleIssue(){const a=issues(LV).filter(x=>{const pp=PJ.pipes.find(q=>q.id===x.pipe);return!pp||vis(pp.net)});if(!a.length)return;cycleIssue.i=((cycleIssue.i??-1)+1)%a.length;const x=a[cycleIssue.i];focusPt(x.pt);sel={kind:'pipe',id:x.pipe};if(tool!=='select')setTool('select');renderProps();renderWorld()}
 function cycleOvl(){const a=overlaps(LV);if(!a.length)return;cycleOvl.i=((cycleOvl.i??-1)+1)%a.length;const it=PJ.items.find(i=>i.id===a[cycleOvl.i]);focusPt(it);sel={kind:'item',id:it.id};renderProps();renderWorld()}
-function cycleFree(){const f=freePorts().filter(x=>!x.p.multi&&!x.p.spare);if(!f.length)return;cycleFree.i=((cycleFree.i||0)+1)%f.length;const w=pw(f[cycleFree.i].it,f[cycleFree.i].p);const r=cv().getBoundingClientRect();view.k=Math.max(view.k,120);view.tx=r.width/2-w.x*view.k;view.ty=r.height/2-w.y*view.k;sel={kind:'item',id:f[cycleFree.i].it.id};renderProps();renderWorld()}
+function cycleFree(){const f=freePorts().filter(x=>!x.p.multi&&!x.p.spare&&vis(x.p.net));if(!f.length)return;cycleFree.i=((cycleFree.i||0)+1)%f.length;const w=pw(f[cycleFree.i].it,f[cycleFree.i].p);const r=cv().getBoundingClientRect();view.k=Math.max(view.k,120);view.tx=r.width/2-w.x*view.k;view.ty=r.height/2-w.y*view.k;sel={kind:'item',id:f[cycleFree.i].it.id};renderProps();renderWorld()}
 
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape'&&!$('#modal').classList.contains('hide')){closeModal();return}
@@ -839,10 +844,11 @@ document.addEventListener('keydown',e=>{
   if(k==='m')mirSel();
   if(k==='v')setTool('select');
   if(k==='t')setTool('pipe');
-  if(k==='1'){pairMode=false;curNet='EF';setTool('pipe')}
-  if(k==='2'){pairMode=false;curNet='EC';setTool('pipe')}
-  if(k==='3'){pairMode=false;curNet='EV';setTool('pipe')}
-  if(k==='4'){pairMode=true;curNet='EF';setTool('pipe')}
+  if(k==='1'){pairMode=false;curNet='EF';layerFor('EF');setTool('pipe')}
+  if(k==='2'){pairMode=false;curNet='EC';layerFor('EC');setTool('pipe')}
+  if(k==='3'){pairMode=false;curNet='EV';layerFor('EV');setTool('pipe')}
+  if(k==='c'){setLayer({all:'alim',alim:'evac',evac:'all'}[layer]);return}
+  if(k==='4'){pairMode=true;curNet='EF';layerFor('EF');setTool('pipe')}
   if(k==='f')fitView();
 });
 document.addEventListener('keyup',e=>{if(e.key===' ')spaceDown=false});
@@ -859,6 +865,9 @@ function IC(n,sz=18){return `<svg class="ic" width="${sz}" height="${sz}" viewBo
 const STEPS=[['plan','Plan'],['echelle','Échelle'],['trace','Tracé'],['metre','Métré']];
 function renderSteps(){$('#steps').innerHTML=STEPS.map(s=>`<button class="${step===s[0]?'cur':''}" onclick="goStep('${s[0]}')">${s[1]}</button>`).join('');$('#pname').textContent=PJ.info.name}
 function goStep(s){step=s;calib=null;draft=null;if(s!=='trace'&&tool!=='movePlan')tool='select';if(s!=='plan'&&tool==='movePlan')tool='select';sel=s==='trace'?sel:null;renderAll();if(s!=='projet'&&s!=='metre')setTimeout(()=>{if(!renderAll.fitted){fitView();renderAll.fitted=true}},0)}
+function renderLegend(){const L=$('#legend');if(!L)return;
+  L.innerHTML=`<div class="lseg" title="Calques (C)">${[['alim','Alimentation'],['evac','Évacuation'],['all','Les deux']].map(a=>`<button class="${layer===a[0]?'on':''}" onclick="setLayer('${a[0]}')">${a[1]}</button>`).join('')}</div>
+  ${vis('EF')?'<span><span class="sw" style="border-color:#378ADD"></span> EF</span><span><span class="sw" style="border-color:#E24B4A"></span> EC</span>':''}${vis('EV')?'<span><span class="sw" style="border-color:#5F5E5A;border-top-style:dashed"></span> Évac.</span>':''}<span id="st_zoom"></span>`}
 function renderLevels(){$('#lvtabs').innerHTML=PJ.levels.map(l=>`<button class="${l.id===LV?'on':''}" onclick="setLevel('${l.id}')">${esc(l.name)}</button>`).join('')}
 function setLevel(id){LV=id;sel=null;draft=null;renderLevels();renderProps();renderRight();if(step==='projet'||step==='metre')goStep('trace');else fitView()}
 function palIcon(type){const d=DEFS[type],it={type,x:0,y:0,n:4,net:d.net||'EF'},s=sizeOf(it),m=Math.max(s.w,s.h)*.62+.02;let ports='';portsOf(it).forEach(p=>{const n=NETS[p.net];ports+=`<circle cx="${p.x}" cy="${p.y}" r="${m*.09}" fill="#fff" stroke="${n.color}" stroke-width="1.6" style="vector-effect:non-scaling-stroke"/>`});
@@ -872,8 +881,8 @@ function palGrid(){const q=libQ.trim().toLowerCase();const keys=Object.keys(DEFS
 function renderRail(){
   const r=$('#rail');
   r.innerHTML=`<button class="rb ${tool==='select'?'on':''}" onclick="setTool('select')" title="Sélection (V)">${IC('pointer')}</button>
-  ${['EF','EC','EV'].map((n,i)=>`<button class="rb net ${tool==='pipe'&&!pairMode&&curNet===n?'on':''}" style="border-left-color:${NETS[n].color};${n==='EV'?'border-left-style:dashed':''}" onclick="pairMode=false;curNet='${n}';setTool('pipe')" title="Tracer : ${NETS[n].name} (${i+1})">${n}</button>`).join('')}
-  <button class="rb ${tool==='pipe'&&pairMode?'on':''}" style="font-size:10px;line-height:1.05;border-left:3px solid #378ADD;border-right:3px solid #E24B4A;border-radius:4px" onclick="pairMode=true;curNet='EF';setTool('pipe')" title="Tracer EF + EC en paire (4)">EF<br>EC</button>
+  ${['EF','EC','EV'].map((n,i)=>`<button class="rb net ${tool==='pipe'&&!pairMode&&curNet===n?'on':''}" style="border-left-color:${NETS[n].color};${n==='EV'?'border-left-style:dashed':''}" onclick="pairMode=false;curNet='${n}';layerFor('${n}');setTool('pipe')" title="Tracer : ${NETS[n].name} (${i+1})">${n}</button>`).join('')}
+  <button class="rb ${tool==='pipe'&&pairMode?'on':''}" style="font-size:10px;line-height:1.05;border-left:3px solid #378ADD;border-right:3px solid #E24B4A;border-radius:4px" onclick="pairMode=true;curNet='EF';layerFor('EF');setTool('pipe')" title="Tracer EF + EC en paire (4)">EF<br>EC</button>
   <div class="rsep"></div>
   <button class="rb ${showLabels?'on':''}" onclick="showLabels=!showLabels;renderRail();renderWorld()" title="Étiquettes des tuyaux">${IC('tag')}</button>
   <button class="rb ${PJ.info.siph!==false?'on':''}" onclick="PJ.info.siph=PJ.info.siph===false;save();renderRail();renderWorld()" title="Repères siphon">${IC('siphon')}</button>
@@ -1076,7 +1085,7 @@ function renderMetre(){
   const unc=PJ.levels.filter(l=>l.plan&&!l.plan.cal).map(l=>l.name);
   pg.innerHTML=`<div class="card"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><h2 style="margin:0;flex:1">Métré — ${esc(PJ.info.name)}</h2>
     <label style="margin:0">Marge de coupe</label><select style="width:90px" onchange="PJ.info.marge=+this.value;save();renderMetre()">${[0,5,10,15,20].map(v=>`<option value="${v}" ${v==(PJ.info.marge??10)?'selected':''}>${v} %</option>`).join('')}</select>
-    <button onclick="exportCSV()">Exporter CSV (Excel)</button><button class="acc" onclick="printPDF()">Exporter PDF</button></div>
+    <button onclick="exportCSV()">Exporter CSV (Excel)</button><button class="acc" onclick="openPdf()">Exporter PDF</button></div>
     ${fp?`<p style="margin:10px 0 0"><span class="badge">${fp} point${fp>1?'s':''} d’appareil non raccordé${fp>1?'s':''}</span> — vérifiez le tracé avant d’exporter.</p>`:''}
     ${(()=>{const f=metre().fit,n=Object.keys(f).filter(k=>/non standard|contre-courant/.test(k)).reduce((t,k)=>t+f[k],0);return n?`<p style="margin:8px 0 0"><span class="badge">${n} raccord${n>1?'s':''} d’évacuation hors commerce</span> — repérés par un cercle orange sur le plan.</p>`:''})()}
     ${(()=>{const a=PJ.levels.flatMap(l=>issues(l.id).map(x=>l.name+' : '+x.msg));return a.length?`<div style="margin:8px 0 0;color:#b42318;font-size:13px"><b>${a.length} erreur${a.length>1?'s':''}</b><ul style="margin:4px 0 0;padding-left:18px">${a.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''})()}
@@ -1096,20 +1105,27 @@ function exportCSV(){
 function dl(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
 
 /* ---------- Export PDF (impression A3) ---------- */
+let PDFO={alim:true,evac:true,all:false,metre:true};
+function openPdf(){const n=PJ.levels.filter(l=>itemsL(l.id).length||pipesL(l.id).length||l.plan).length;const cnt=n*(['alim','evac','all'].filter(k=>PDFO[k]).length)+(PDFO.metre?1:0);
+  openModal(`<h2>Exporter le PDF</h2><label>Planches par niveau</label>
+  ${[['alim','Plan d’alimentation (EF + EC)'],['evac','Plan d’évacuation'],['all','Plan d’ensemble'],['metre','Métré']].map(a=>`<label style="display:flex;gap:8px;align-items:center;color:var(--txt);font-size:14px;margin:8px 0"><input type="checkbox" style="width:auto" ${PDFO[a[0]]?'checked':''} onchange="PDFO['${a[0]}']=this.checked;openPdf()"> ${a[1]}</label>`).join('')}
+  <div class="hint">${esc(PJ.levels.map(l=>l.name).join(' + '))} : ${cnt} planche${cnt>1?'s':''} A3. Dans la fenêtre d’impression, choisissez « Enregistrer au format PDF ».</div>
+  <div class="mfoot"><button class="ghost" onclick="closeModal()">Annuler</button><button class="acc" ${cnt?'':'disabled'} onclick="closeModal();printPDF()">Exporter</button></div>`)}
 function printPDF(){
   const pr=$('#print');const logo=localStorage.getItem('ap_logo');const date=new Date().toLocaleDateString('fr-FR');
   const lv=PJ.levels.filter(l=>itemsL(l.id).length||pipesL(l.id).length||l.plan);
+  const lays=[['alim','Alimentation'],['evac','Évacuation'],['all','Ensemble']].filter(a=>PDFO[a[0]]);const total=lv.length*lays.length+(PDFO.metre?1:0);let num=0;
   const areaW=404,areaH=281-46; // mm
   const cart=(title,scale,num)=>`<div class="cart"><div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.5mm;text-align:center">${logo?`<img src="${logo}" style="max-height:20mm;max-width:44mm">`:''}<b style="font-size:3.4mm">MBENGUE ARCHIBUILDING</b><span style="font-size:2.6mm">70 562 32 06<br>mbenguearchibuilding@gmail.com</span></div>
     <div><div style="font-size:2.6mm;color:#555">Projet</div><b>${esc(PJ.info.name)}</b><div style="font-size:2.6mm;color:#555;margin-top:2mm">Client</div>${esc(PJ.info.client||'—')}<div style="font-size:2.6mm;color:#555;margin-top:2mm">Lieu</div>${esc(PJ.info.lieu||'—')}</div>
-    <div><div style="font-size:2.6mm;color:#555">Plan</div><b>${esc(title)}</b><div style="font-size:2.6mm;color:#555;margin-top:2mm">Échelle</div>${scale}<div style="font-size:2.6mm;color:#555;margin-top:2mm">Date · Planche</div>${date} · ${num}/${lv.length+1}</div></div>`;
-  const leg=`<div class="legp"><b>Légende</b>
-    <div><svg width="16mm" height="3mm"><line x1="0" y1="50%" x2="100%" y2="50%" stroke="${NETS.EF.color}" stroke-width="2"/></svg> Eau froide — ${esc(PJ.info.mat||'PER')}</div>
-    <div><svg width="16mm" height="3mm"><line x1="0" y1="50%" x2="100%" y2="50%" stroke="${NETS.EC.color}" stroke-width="2"/></svg> Eau chaude — ${esc(PJ.info.mat||'PER')}</div>
-    <div><svg width="16mm" height="3mm"><line x1="0" y1="50%" x2="100%" y2="50%" stroke="${NETS.EV.color}" stroke-width="3" stroke-dasharray="6 3"/></svg> Évacuation EU/EV — PVC</div>
-    <div><svg width="16mm" height="4mm" viewBox="0 0 40 10"><circle cx="8" cy="5" r="4" fill="#F1EFE8" stroke="#444" stroke-width="1.5"/><rect x="22" y="1" width="8" height="8" fill="#fff" stroke="#333"/></svg> Chute · Regard</div></div>`;
+    <div><div style="font-size:2.6mm;color:#555">Plan</div><b>${esc(title)}</b><div style="font-size:2.6mm;color:#555;margin-top:2mm">Échelle</div>${scale}<div style="font-size:2.6mm;color:#555;margin-top:2mm">Date · Planche</div>${date} · ${num}/${total}</div></div>`;
+  const leg=nets=>`<div class="legp"><b>Légende</b>
+    ${nets.includes('EF')?`<div><svg width="16mm" height="3mm"><line x1="0" y1="50%" x2="100%" y2="50%" stroke="${NETS.EF.color}" stroke-width="2"/></svg> Eau froide — ${esc(PJ.info.mat||'PER')}</div>
+    <div><svg width="16mm" height="3mm"><line x1="0" y1="50%" x2="100%" y2="50%" stroke="${NETS.EC.color}" stroke-width="2"/></svg> Eau chaude — ${esc(PJ.info.mat||'PER')}</div>`:''}
+    ${nets.includes('EV')?`<div><svg width="16mm" height="3mm"><line x1="0" y1="50%" x2="100%" y2="50%" stroke="${NETS.EV.color}" stroke-width="3" stroke-dasharray="6 3"/></svg> Évacuation EU/EV — PVC (flèche = sens d’écoulement)</div>
+    <div><svg width="16mm" height="4mm" viewBox="0 0 40 10"><circle cx="8" cy="5" r="4" fill="#F1EFE8" stroke="#444" stroke-width="1.5"/><rect x="22" y="1" width="8" height="8" fill="#fff" stroke="#333"/></svg> Chute · Regard</div>`:''}</div>`;
   let h='';
-  lv.forEach((l,i)=>{
+  lv.forEach((l,i)=>lays.forEach(([lk,lname])=>{num++;const nets=LAYERN[lk],PP=pipesL(l.id).filter(p=>nets.includes(p.net));
     const b=levelBounds(l.id,!!l.plan);
     const scales=[20,25,50,75,100,125,150,200,250,500];
     const s=scales.find(s=>b.w*1000/s<=areaW&&b.h*1000/s<=areaH)||500;
@@ -1118,15 +1134,15 @@ function printPDF(){
     if(l.plan){const p=l.plan;svg+=`<image href="${p.src}" x="${p.ox||0}" y="${p.oy||0}" width="${p.w/p.ppm}" height="${p.h/p.ppm}" opacity="${p.op??.6}" preserveAspectRatio="none"/>`}
     svg+=`<g style="--x:0">`;
     itemsL(l.id).forEach(it=>svg+=itemSVG(it));
-    pipesL(l.id).forEach(pp=>svg+=pipeSVG(pp,{print:true}));svg+=arrowsSVG(pipesL(l.id),1.8*s/1000);
-    const fsP=2.3*s/1000;svg+=labelsSVG(pipesL(l.id),itemsL(l.id),fsP);if(PJ.info.siph!==false)svg+=siphSVG(itemsL(l.id),1.5*s/1000);
+    PP.forEach(pp=>svg+=pipeSVG(pp,{print:true}));svg+=arrowsSVG(PP,1.8*s/1000);
+    const fsP=2.3*s/1000;svg+=labelsSVG(PP,itemsL(l.id),fsP);if(PJ.info.siph!==false&&nets.includes('EV'))svg+=siphSVG(itemsL(l.id),1.5*s/1000);
     {const pl=[];itemsL(l.id).forEach(it=>svg+=itemLabel(it,2.6*s/1000,pl,1.6*s/1000))}
-    itemsL(l.id).forEach(it=>svg+=portsSVG(it,{print:true,k:kp}));
+    itemsL(l.id).forEach(it=>svg+=portsSVG(it,{print:true,k:kp,nets}));
     svg+='</g></svg>';
     svg=svg.replace(/<(polyline|path|rect|circle|ellipse|line)([^>]*?)(\/?)>/g,(m0,t,a,c)=>`<${t}${a} vector-effect="non-scaling-stroke"${c}>`);
-    h+=`<div class="pp"><div class="plan">${svg}</div>${leg}${cart('Plomberie — '+l.name,'1/'+s,i+1)}</div>`;
-  });
-  h+=`<div class="pp"><div style="position:absolute;left:0;top:0;right:0;bottom:44mm;overflow:hidden"><div style="font-size:5mm;font-weight:bold;margin-bottom:4mm">Métré plomberie — ${esc(PJ.info.name)}</div>${metreHTML(true)}</div>${cart('Métré plomberie','—',lv.length+1)}</div>`;
+    h+=`<div class="pp"><div class="plan">${svg}</div>${leg(nets)}${cart('Plomberie — '+lname+' — '+l.name,'1/'+s,num)}</div>`;
+  }));
+  if(PDFO.metre){num++;h+=`<div class="pp"><div style="position:absolute;left:0;top:0;right:0;bottom:44mm;overflow:hidden"><div style="font-size:5mm;font-weight:bold;margin-bottom:4mm">Métré plomberie — ${esc(PJ.info.name)}</div>${metreHTML(true)}</div>${cart('Métré plomberie','—',num)}</div>`}
   pr.innerHTML=h;
   const imgs=[...pr.querySelectorAll('img,image')];
   setTimeout(()=>window.print(),imgs.length?400:50);
@@ -1231,7 +1247,7 @@ function renderAll(){
   $('#rail').classList.toggle('hide',step!=='trace');$('#left').classList.toggle('hide',!canvas);$('#right').classList.toggle('hide',!canvas);
   $('#app').style.gridTemplateColumns=!canvas?'minmax(0,1fr)':step==='trace'?'':'220px minmax(0,1fr) 264px';
   if(step==='projet')renderProjet();if(step==='metre')renderMetre();
-  if(canvas)renderWorld();setHint(canvas?hintFor():'');
+  if(canvas){renderLegend();renderWorld()}setHint(canvas?hintFor():'');
 }
 /* ---------- Démarrage ---------- */
 window.addEventListener('resize',()=>{if(PJ)renderWorld()});
