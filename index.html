@@ -9,51 +9,111 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <style>
-:root{--navy:#1B3A52;--orange:#E8761A;--bg:#f4f5f7;--line:#dfe3e8;--txt:#1d2733;--mut:#6b7785;--ef:#378ADD;--ec:#E24B4A;--ev:#5F5E5A}
+:root{--navy:#1B3A52;--orange:#E8761A;--bg:#f2f4f6;--line:#dfe3e8;--txt:#1d2733;--mut:#6b7785;--ef:#378ADD;--ec:#E24B4A;--ev:#5F5E5A}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--txt);background:var(--bg);font-size:14px}
-button{font:inherit;cursor:pointer;border:1px solid var(--line);background:#fff;color:var(--txt);border-radius:7px;padding:6px 10px}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);background:#fff;color:var(--txt);border-radius:8px;padding:6px 10px;display:inline-flex;align-items:center;gap:6px;justify-content:center}
 button:hover{border-color:#b9c2cc}
 button.pri{background:var(--navy);color:#fff;border-color:var(--navy)}
-button.acc{background:var(--orange);color:#fff;border-color:var(--orange)}
+button.acc{background:var(--orange);color:#fff;border-color:var(--orange);font-weight:600}
 button.on{background:#e7eef5;border-color:var(--navy);color:var(--navy)}
 button.dng{color:#b42318}
-input,select{font:inherit;border:1px solid var(--line);border-radius:7px;padding:6px 8px;background:#fff;color:var(--txt);width:100%}
+button.ghost{border-color:transparent;background:transparent}
+input,select{font:inherit;border:1px solid var(--line);border-radius:8px;padding:7px 9px;background:#fff;color:var(--txt);width:100%}
+input:focus,select:focus{outline:2px solid #b5d4f4;border-color:#85B7EB}
 label{display:block;font-size:12px;color:var(--mut);margin:10px 0 4px}
 h2{font-size:17px;margin:0 0 12px;font-weight:600}
-h3{font-size:13px;margin:16px 0 8px;font-weight:600;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
+h3{font-size:11.5px;margin:16px 0 8px;font-weight:600;color:var(--mut);text-transform:uppercase;letter-spacing:.05em}
 .hide{display:none!important}
-#top{height:52px;background:var(--navy);color:#fff;display:flex;align-items:center;gap:14px;padding:0 14px}
-#top .brand{display:flex;align-items:center;gap:8px;font-weight:600;cursor:pointer;white-space:nowrap}
-#top .brand svg{flex:none}
-#top .pname{opacity:.85;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:260px}
-#steps{display:flex;gap:4px;margin-left:auto}
-#steps button{background:transparent;border:none;color:#c9d6e2;padding:6px 10px;border-radius:6px}
+.ic{width:18px;height:18px;flex:none}
+/* accueil */
+#home{position:fixed;inset:0;background:var(--bg);z-index:20;overflow:auto}
+.hbar{height:58px;background:var(--navy);color:#fff;display:flex;align-items:center;gap:12px;padding:0 20px}
+.hbar .t1{font-weight:700;font-size:16px}.hbar .t2{font-size:11px;color:#c9d6e2;letter-spacing:.04em}
+.hbar button{background:transparent;border-color:rgba(255,255,255,.3);color:#fff;margin-left:auto}
+.hin{max-width:1120px;margin:0 auto;padding:24px 20px 40px}
+.htop{display:flex;align-items:center;gap:10px;margin-bottom:18px;flex-wrap:wrap}
+.htop h1{font-size:21px;margin:0;flex:1;font-weight:600}
+.srch{position:relative;width:240px}.srch input{padding-left:32px}.srch svg{position:absolute;left:9px;top:9px;color:var(--mut)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+.pcard{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;cursor:pointer;position:relative;transition:border-color .15s,box-shadow .15s}
+.pcard:hover{border-color:var(--navy);box-shadow:0 4px 14px rgba(27,58,82,.08)}
+.thumb{height:130px;background:#fbfbfc;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:center}
+.thumb svg{width:100%;height:100%}.thumb svg *{vector-effect:non-scaling-stroke}
+.pbody{padding:10px 12px 12px}.pbody b{display:block;font-size:14.5px}.pbody .sub{font-size:12px;color:var(--mut);margin-top:2px}
+.prow{display:flex;gap:6px;align-items:center;margin-top:8px;flex-wrap:wrap}
+.chip{display:inline-block;padding:2px 9px;border-radius:10px;font-size:11.5px;font-weight:500}
+.chip.ok{background:#eaf3de;color:#27500A}.chip.warn{background:#fff3e8;color:#a2520d}.chip.err{background:#fcebeb;color:#a32d2d}.chip.mut{background:#eef1f4;color:var(--mut)}
+.pact{position:absolute;top:8px;right:8px;display:none;gap:4px}.pcard:hover .pact{display:flex}
+.pact button{padding:5px;background:#fff}
+.newcard{border:1.5px dashed #c5ccd4;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:var(--mut);min-height:200px;cursor:pointer;background:transparent}
+.newcard:hover{border-color:var(--navy);color:var(--navy)}
+.empty{grid-column:1/-1;text-align:center;padding:40px 10px;color:var(--mut)}
+/* modale */
+#modal{position:fixed;inset:0;background:rgba(15,25,35,.45);z-index:60;display:flex;align-items:center;justify-content:center;padding:16px}
+.mbox{background:#fff;border-radius:14px;width:min(500px,100%);max-height:92vh;overflow:auto;padding:20px 22px;box-shadow:0 20px 50px rgba(0,0,0,.2)}
+.mbox h2{font-size:18px}
+.mfoot{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{padding:6px 13px}
+.drop{border:1.5px dashed #c5ccd4;border-radius:10px;padding:14px;text-align:center;color:var(--mut);margin-top:14px;cursor:pointer;font-size:13px}
+.drop:hover,.drop.ov{border-color:var(--navy);color:var(--navy);background:#f5f8fb}
+.row{display:flex;gap:8px;align-items:flex-start}.row>*{flex:1;min-width:0}
+/* barre haute */
+#top{height:52px;background:var(--navy);color:#fff;display:flex;align-items:center;gap:8px;padding:0 10px}
+.tb{background:transparent;border:none;color:#fff;width:34px;height:34px;padding:0;border-radius:8px;opacity:.9}
+.tb:hover{background:rgba(255,255,255,.12);opacity:1}
+#pname{background:transparent;border:none;color:#fff;font-weight:600;font-size:14.5px;padding:6px 8px;max-width:260px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+#pname:hover{background:rgba(255,255,255,.12)}
+#steps{display:flex;gap:2px;background:rgba(255,255,255,.1);border-radius:9px;padding:3px;margin-left:8px}
+#steps button{background:transparent;border:none;color:#c9d6e2;padding:5px 13px;border-radius:7px;font-size:13px}
 #steps button.cur{background:#fff;color:var(--navy);font-weight:600}
-#steps button b{display:inline-block;width:18px;height:18px;border-radius:50%;background:rgba(255,255,255,.15);font-size:11px;line-height:18px;text-align:center;margin-right:5px}
-#steps button.cur b{background:var(--orange);color:#fff}
-#app{height:calc(100% - 52px);display:grid;grid-template-columns:210px minmax(0,1fr) 270px}
+#lvtabs{display:flex;gap:4px;margin-left:auto}
+#lvtabs button{background:transparent;border:1px solid rgba(255,255,255,.3);color:#fff;padding:4px 11px;font-size:13px;border-radius:7px}
+#lvtabs button.on{background:var(--orange);border-color:var(--orange);font-weight:600}
+.tsep{width:1px;height:24px;background:rgba(255,255,255,.2);margin:0 4px}
+.tpdf{background:transparent;border:1px solid rgba(255,255,255,.35);color:#fff;font-size:13px;padding:5px 11px}
+.tpdf:hover{background:rgba(255,255,255,.12);border-color:#fff}
+/* zones */
+#app{height:calc(100% - 52px);display:grid;grid-template-columns:50px 200px minmax(0,1fr) 264px}
+#rail{background:#fff;border-right:1px solid var(--line);display:flex;flex-direction:column;align-items:center;gap:5px;padding:10px 0}
+.rb{width:36px;height:36px;padding:0;border:none;background:transparent;border-radius:9px;color:var(--mut);font-size:11.5px;font-weight:700}
+.rb:hover{background:#f0f3f6;color:var(--txt)}
+.rb.on{background:#e7eef5;color:var(--navy)}
+.rb.net{border-left:3px solid;border-radius:4px 9px 9px 4px}
+.rsep{width:28px;height:1px;background:var(--line);margin:5px 0}
 #left,#right{background:#fff;overflow:auto;padding:12px}
 #left{border-right:1px solid var(--line)}
 #right{border-left:1px solid var(--line)}
 #center{position:relative;display:flex;flex-direction:column;min-width:0}
-#levels{display:flex;gap:4px;padding:6px 8px;background:#fff;border-bottom:1px solid var(--line);align-items:center;flex-wrap:wrap}
-#levels button{padding:4px 10px;font-size:13px}
 #cvwrap{flex:1;position:relative;overflow:hidden;background:#fbfbfc}
 #cv{width:100%;height:100%;display:block;touch-action:none;user-select:none}
 #cv .w *{vector-effect:non-scaling-stroke}
-#status{height:28px;background:#fff;border-top:1px solid var(--line);display:flex;align-items:center;gap:14px;padding:0 10px;font-size:12px;color:var(--mut)}
-#status .free{color:var(--orange);cursor:pointer;font-weight:600}
+.ov{position:absolute;z-index:3}
+#pills{top:10px;left:50%;transform:translateX(-50%);display:flex;gap:6px}
+.pill{background:#fff;border:1px solid var(--line);border-radius:14px;padding:4px 12px;font-size:12px;cursor:pointer;white-space:nowrap;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+.pill.warn{border-color:#f3c79f;color:#a2520d}.pill.err{border-color:#f0a8a8;color:#a32d2d;font-weight:600}.pill.ok{border-color:#c0dd97;color:#27500A;cursor:default}
+#legend{left:10px;bottom:10px;background:#fff;border:1px solid var(--line);border-radius:9px;padding:6px 11px;display:flex;gap:12px;font-size:12px;color:var(--mut);align-items:center}
+#zoom{right:10px;bottom:10px;background:#fff;border:1px solid var(--line);border-radius:9px;display:flex;flex-direction:column;overflow:hidden}
+#zoom button{border:none;border-radius:0;width:34px;height:32px;padding:0;font-size:17px}
+#zoom button+button{border-top:1px solid var(--line)}
+#anglebox{left:10px;top:10px;background:#fff;border:1px solid var(--line);border-radius:9px;padding:4px;display:flex;gap:4px;align-items:center;font-size:12px}
+#anglebox span{color:var(--mut);padding:0 6px}
+#anglebox button{padding:4px 9px;font-size:12px;border-color:transparent}
+#anglebox button.on{border-color:var(--navy)}
+#status{height:26px;background:#fff;border-top:1px solid var(--line);display:flex;align-items:center;gap:14px;padding:0 10px;font-size:12px;color:var(--mut)}
 #page{flex:1;overflow:auto;padding:22px}
 .card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:14px}
+.lsrch{position:relative}.lsrch input{padding-left:30px;font-size:13px}.lsrch svg{position:absolute;left:8px;top:8px;color:var(--mut)}
+.cats{display:flex;flex-wrap:wrap;gap:4px;margin:10px 0}
+.cats button{padding:2px 9px;font-size:11.5px;border-radius:10px;background:#eef1f4;border-color:transparent}
+.cats button.on{background:var(--navy);color:#fff}
 .pal{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-.pal button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 4px;font-size:11.5px}
-.pal button svg{width:44px;height:34px}
+.pal button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 4px;font-size:11.5px;line-height:1.2;text-align:center}
+.pal button.on{border-color:var(--orange);background:#fff7f0;color:var(--txt)}
+.pal button svg{width:46px;height:34px}
 .tools{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-.tools button{font-size:12.5px;padding:7px 6px;display:flex;align-items:center;gap:6px;justify-content:center}
-.sw{display:inline-block;width:16px;height:0;border-top:3px solid}
-.row{display:flex;gap:6px;align-items:center}
-.row>*{flex:1}
+.sw{display:inline-block;width:16px;height:0;border-top:3px solid;vertical-align:middle}
 .hint{font-size:12.5px;color:var(--mut);line-height:1.5}
 .kbd{display:inline-block;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 5px;font-size:11px;background:#fafafa;color:var(--txt)}
 table{border-collapse:collapse;width:100%;font-size:13px}
@@ -61,15 +121,11 @@ th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left}
 th{font-size:12px;color:var(--mut);font-weight:600;background:#fafbfc}
 td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 .badge{display:inline-block;padding:2px 8px;border-radius:10px;font-size:11.5px;background:#fff3e8;color:#a2520d}
-.pj{display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;margin-bottom:8px;background:#fff;cursor:pointer}
-.pj:hover{border-color:var(--navy)}
-.pj .t{flex:1}.pj .t b{display:block}.pj .t span{font-size:12px;color:var(--mut)}
-#home{position:fixed;inset:0;background:var(--bg);z-index:20;overflow:auto}
-#home .in{max-width:760px;margin:0 auto;padding:30px 18px}
-.banner{position:absolute;left:50%;top:10px;transform:translateX(-50%);background:#fff3e8;color:#8a4510;border:1px solid #f3c79f;border-radius:8px;padding:6px 12px;font-size:12.5px;pointer-events:none}
-.leg{display:flex;gap:14px;font-size:12px;color:var(--mut);align-items:center}
+.ptitle{display:flex;align-items:center;gap:8px;margin-bottom:10px}.ptitle h3{margin:0;flex:1;color:var(--txt);font-size:14px;text-transform:none;letter-spacing:0}
+.ibtns{display:flex;gap:6px;margin-top:12px}.ibtns button{flex:1;padding:7px}
+.banner{position:absolute;left:50%;top:48px;transform:translateX(-50%);background:#fff3e8;color:#8a4510;border:1px solid #f3c79f;border-radius:8px;padding:6px 12px;font-size:12.5px;pointer-events:none;z-index:3}
 #print{display:none}
-@media (max-width:900px){#app{grid-template-columns:170px minmax(0,1fr)}#right{display:none}#right.show{display:block;position:absolute;right:0;top:52px;bottom:0;width:270px;z-index:5;box-shadow:-4px 0 12px rgba(0,0,0,.1)}#steps button span{display:none}}
+@media (max-width:1050px){#app{grid-template-columns:50px 170px minmax(0,1fr)!important}#right{display:none}#steps button{padding:5px 8px}#lvtabs button{padding:4px 7px}}
 @media print{
   body>*{display:none!important}
   *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
@@ -86,44 +142,46 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 .pp .cart>div:last-child{border-right:none}
 .pp .legp{position:absolute;left:0;bottom:0;height:40mm;border:0.4mm solid #111;padding:3mm 4mm;font-size:3.1mm;width:120mm}
 .pp .legp div{display:flex;align-items:center;gap:3mm;margin:1.4mm 0}
-.pp .frame{position:absolute;inset:0;border:0.5mm solid #111;pointer-events:none}
 .pp table{font-size:3.2mm}
 .pp th,.pp td{border:0.25mm solid #444;padding:1.2mm 2mm}
 </style>
 </head>
 <body>
 
-<div id="home"><div class="in">
-  <div style="display:flex;align-items:center;gap:12px;margin-bottom:22px">
-    <svg width="44" height="44" viewBox="0 0 44 44"><rect width="44" height="44" rx="10" fill="#1B3A52"/><path d="M22 8 C22 8 12 20 12 27 a10 10 0 0 0 20 0 C32 20 22 8 22 8Z" fill="#E8761A"/><path d="M17 28 h10" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>
-    <div><div style="font-size:22px;font-weight:700;color:#1B3A52">ArchiPlomb</div><div class="hint">Plans de plomberie — MBENGUE ARCHIBUILDING</div></div>
+<div id="home">
+  <div class="hbar"><svg width="34" height="34" viewBox="0 0 44 44"><rect width="44" height="44" rx="10" fill="#fff"/><path d="M22 8 C22 8 12 20 12 27 a10 10 0 0 0 20 0 C32 20 22 8 22 8Z" fill="#E8761A"/><path d="M17 28 h10" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>
+    <div><div class="t1">ArchiPlomb</div><div class="t2">MBENGUE ARCHIBUILDING</div></div>
+    <button onclick="openSettings()" id="btnSet"></button></div>
+  <div class="hin">
+    <div class="htop"><h1>Mes projets</h1><div class="srch" id="srchBox"><input id="q" placeholder="Rechercher un projet ou un client" oninput="renderHome()"></div><button class="acc" onclick="openNew()" id="btnNew"></button></div>
+    <div class="cards" id="plist"></div>
+    <input type="file" id="impjson" accept=".json,application/json" class="hide" onchange="importJSON(this)">
   </div>
-  <div class="card">
-    <h2>Nouveau projet</h2>
-    <div class="row"><div><label>Nom du projet</label><input id="np_name" placeholder="Duplex Nguekhokh"></div><div><label>Client</label><input id="np_client" placeholder="Nom du client"></div></div>
-    <div class="row"><div><label>Lieu</label><input id="np_lieu" placeholder="Dakar"></div><div><label>Nombre de niveaux</label><select id="np_lv"><option value="1">RDC seul</option><option value="2" selected>RDC + R+1</option><option value="3">RDC + R+2</option><option value="4">RDC + R+3</option></select></div><div><label>Alimentation</label><select id="np_mat"><option>PER</option><option>Multicouche</option></select></div></div>
-    <div style="margin-top:14px;display:flex;gap:8px"><button class="pri" onclick="newProject()">Créer le projet</button><button onclick="$('#impjson').click()">Ouvrir un fichier projet</button><input type="file" id="impjson" accept=".json,application/json" class="hide" onchange="importJSON(this)"></div>
-  </div>
-  <div class="card"><h2>Mes projets</h2><div id="plist"></div></div>
-  <div class="card"><h2>Cartouche</h2><div class="hint">Logo imprimé dans le cartouche des plans PDF.</div>
-    <div style="display:flex;gap:10px;align-items:center;margin-top:10px"><img id="logoPrev" style="height:46px;display:none;border:1px solid var(--line);border-radius:6px;padding:3px;background:#fff"><button onclick="$('#logoIn').click()">Choisir le logo</button><button id="logoDel" class="dng hide" onclick="setLogo(null)">Retirer</button><input type="file" id="logoIn" accept="image/*" class="hide" onchange="loadLogo(this)"></div>
-  </div>
-</div></div>
+</div>
+<div id="modal" class="hide" onclick="if(event.target===this)closeModal()"><div class="mbox" id="mbox"></div></div>
 
 <div id="top">
-  <div class="brand" onclick="goHome()" title="Mes projets">
-    <svg width="28" height="28" viewBox="0 0 44 44"><rect width="44" height="44" rx="10" fill="#fff"/><path d="M22 8 C22 8 12 20 12 27 a10 10 0 0 0 20 0 C32 20 22 8 22 8Z" fill="#E8761A"/><path d="M17 28 h10" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>ArchiPlomb</div>
-  <div class="pname" id="pname"></div>
+  <button class="tb" onclick="goHome()" title="Mes projets" id="btnBack"></button>
+  <button id="pname" onclick="goStep('projet')" title="Infos du projet et niveaux"></button>
   <div id="steps"></div>
+  <div id="lvtabs"></div>
+  <div class="tsep"></div>
+  <button class="tb" onclick="undo()" title="Annuler (Ctrl+Z)" id="btnUndo"></button>
+  <button class="tb" onclick="redo()" title="Rétablir (Ctrl+Y)" id="btnRedo"></button>
+  <button class="tpdf" onclick="printPDF()" id="btnPdf"></button>
 </div>
 
 <div id="app">
+  <div id="rail"></div>
   <div id="left"></div>
   <div id="center">
-    <div id="levels"></div>
-    <div id="cvwrap"><svg id="cv"></svg><div id="banner" class="banner hide"></div></div>
+    <div id="cvwrap"><svg id="cv"></svg>
+      <div id="pills" class="ov"></div><div id="anglebox" class="ov hide"></div>
+      <div id="legend" class="ov"><span><span class="sw" style="border-color:#378ADD"></span> EF</span><span><span class="sw" style="border-color:#E24B4A"></span> EC</span><span><span class="sw" style="border-color:#5F5E5A;border-top-style:dashed"></span> Évac.</span><span id="st_zoom"></span></div>
+      <div id="zoom" class="ov"><button onclick="zoomBy(1.25)" title="Zoom avant">+</button><button onclick="zoomBy(.8)" title="Zoom arrière">−</button><button onclick="fitView()" title="Tout voir (F)" id="btnFit"></button></div>
+      <div id="banner" class="banner hide"></div></div>
     <div id="page" class="hide"></div>
-    <div id="status"><span id="st_hint"></span><span id="st_free" class="free"></span><span style="margin-left:auto" id="st_zoom"></span></div>
+    <div id="status"><span id="st_hint"></span><span id="st_free" class="hide"></span></div>
   </div>
   <div id="right"></div>
 </div>
@@ -386,9 +444,9 @@ function flowDir(pp){
 }
 function flowPts(pp){return flowDir(pp).d>0?pp.pts:pp.pts.slice().reverse()}
 function arrowsSVG(pipes,sz){let o='';pipes.forEach(pp=>{if(pp.net!=='EV')return;const fp=flowPts(pp);
-  for(let i=1;i<fp.length;i++){const a=fp[i-1],b=fp[i],l=dist(a,b);if(l<sz*7)continue;const ux=(b.x-a.x)/l,uy=(b.y-a.y)/l,nx=-uy,ny=ux;
-    const cnt=l>sz*40?2:1;for(let j=1;j<=cnt;j++){const t=j/(cnt+1),mx=a.x+(b.x-a.x)*t,my=a.y+(b.y-a.y)*t;
-      o+=`<path d="M${mx+ux*sz} ${my+uy*sz} L${mx-ux*sz*.7+nx*sz*.75} ${my-uy*sz*.7+ny*sz*.75} L${mx-ux*sz*.7-nx*sz*.75} ${my-uy*sz*.7-ny*sz*.75} Z" fill="${NETS.EV.dk}" stroke="#fff" stroke-width="1" pointer-events="none"/>`}}});return o}
+  for(let i=1;i<fp.length;i++){const a=fp[i-1],b=fp[i],l=dist(a,b);if(l<sz*4)continue;const ux=(b.x-a.x)/l,uy=(b.y-a.y)/l,nx=-uy,ny=ux;
+    const cnt=Math.max(1,Math.floor(l/1.3));for(let j=1;j<=cnt;j++){const t=(j-.5)/cnt,mx=a.x+(b.x-a.x)*t,my=a.y+(b.y-a.y)*t;
+      o+=`<path d="M${mx+ux*sz} ${my+uy*sz} L${mx-ux*sz*.7+nx*sz*.75} ${my-uy*sz*.7+ny*sz*.75} L${mx-ux*sz*.7-nx*sz*.75} ${my-uy*sz*.7-ny*sz*.75} Z" fill="#2C2C2A" stroke="#fff" stroke-width="1.2" pointer-events="none"/>`}}});return o}
 function junctionAngle(pp,tg){const fp=flowPts(pp),n=fp.length,jp=fp[n-1],q=fp[n-2],tf=flowPts(tg),ns=nearestOnPipe(jp,{pts:tf});if(!ns)return 0;const a=tf[ns.i-1],b=tf[ns.i];
   const bx=jp.x-q.x,by=jp.y-q.y,tx=b.x-a.x,ty=b.y-a.y;return Math.acos(Math.max(-1,Math.min(1,(bx*tx+by*ty)/(Math.hypot(bx,by)*Math.hypot(tx,ty)||1))))*180/Math.PI}
 function issues(lid){const out=[];
@@ -402,7 +460,13 @@ function issues(lid){const out=[];
       else if(junctionAngle(pp,tg)>100)out.push({pt:jp,msg:'Branchement à contre-courant : l’arrivée doit suivre le sens d’écoulement du collecteur',pipe:pp.id});
     });
   });
+  pipesL(lid).forEach(pp=>{if(pp.net!=='EV')return;const fd=flowDir(pp),fp=flowPts(pp),down=fd.d>0?pp.to:pp.from,up=fd.d>0?pp.from:pp.to;
+    if(!down)out.push({pt:fp[fp.length-1],msg:'Évacuation sans exutoire : la terminer sur un collecteur, une chute, un regard ou la fosse',pipe:pp.id});
+    if(!up){const br=pipesL(lid).filter(q=>q!==pp&&q.net==='EV'&&((q.from&&q.from.pipe===pp.id)||(q.to&&q.to.pipe===pp.id)));
+      if(br.length){const mn=Math.min(...br.map(q=>sAlong(fp,q.to&&q.to.pipe===pp.id?q.pts[q.pts.length-1]:q.pts[0])));if(mn>.1)out.push({pt:fp[0],msg:`Bout mort de ${Math.round(mn*100)} cm en amont du premier branchement`,pipe:pp.id})}}
+  });
   return out}
+function sAlong(fp,pt){let acc=0,best=null;for(let i=1;i<fp.length;i++){const q=projSeg(pt,fp[i-1],fp[i]),d=dist(q,pt);if(!best||d<best.d)best={d,s:acc+dist(fp[i-1],q)};acc+=dist(fp[i-1],fp[i])}return best?best.s:0}
 function pipeSVG(pp,o={}){
   const n=NETS[pp.net],pts=pp.pts.map(p=>p.x+','+p.y).join(' ');
   let s='';
@@ -440,7 +504,7 @@ function renderWorld(){
     if(ovl.includes(it.id)){const b=footAABB(it,.03);s+=`<rect x="${b.x0}" y="${b.y0}" width="${b.x1-b.x0}" height="${b.y1-b.y0}" fill="#E24B4A" fill-opacity=".08" stroke="#E24B4A" stroke-width="1.6" stroke-dasharray="4 3" pointer-events="none"/>`}
     if(isS){const b=bboxItem(it);s+=`<rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" fill="none" stroke="#E8761A" stroke-width="1.4" stroke-dasharray="5 3" pointer-events="none"/>`}});
   pipes.forEach(pp=>{s+=pipeSVG(pp,{interactive:tool==='select',selected:sel&&sel.kind==='pipe'&&sel.id===pp.id})});
-  s+=arrowsSVG(pipes,5.5/k);
+  s+=arrowsSVG(pipes,7.5/k);
   if(PJ.info.siph!==false)s+=siphSVG(items,6.5/k);
   if(showLabels)s+=labelsSVG(pipes,items,10.5/k);
   items.forEach(it=>s+=itemLabel(it,Math.max(11/k,.06)));
@@ -457,10 +521,13 @@ function renderWorld(){
   if(calib){calib.pts.forEach(p=>s+=`<circle cx="${p.x}" cy="${p.y}" r="${5/k}" fill="#E8761A"/>`);const b=calib.pts.length===1?[calib.pts[0],mouse]:calib.pts;if(b.length===2)s+=`<line x1="${b[0].x}" y1="${b[0].y}" x2="${b[1].x}" y2="${b[1].y}" stroke="#E8761A" stroke-width="2" stroke-dasharray="6 3"/>`}
   s+='</g>';
   $('#cv').innerHTML=s;
-  $('#st_zoom').textContent=Math.round(k)+' px/m';
-  const free=freePorts();let ft=free.length?`${free.length} point${free.length>1?'s':''} non raccordé${free.length>1?'s':''}`:'';
-  if(ovl.length)ft+=(ft?' · ':'')+`${ovl.length} appareils se chevauchent`;
-  if(iss.length)ft+=(ft?' · ':'')+`${iss.length} erreur${iss.length>1?'s':''} d’évacuation`;$('#st_free').textContent=ft;
+  $('#st_zoom').textContent='· '+Math.round(k)+' px/m';
+  const nf=freePorts().filter(f=>!f.p.multi).length;let ph='';
+  if(iss.length)ph+=`<span class="pill err" onclick="cycleIssue()" title="Aller à l’erreur suivante">${iss.length} erreur${iss.length>1?'s':''} d’évacuation</span>`;
+  if(ovl.length)ph+=`<span class="pill err" onclick="cycleOvl()">${ovl.length} appareils se chevauchent</span>`;
+  if(nf)ph+=`<span class="pill warn" onclick="cycleFree()" title="Aller au point suivant">${nf} point${nf>1?'s':''} à raccorder</span>`;
+  if(!ph&&items.length)ph=`<span class="pill ok">Tout est raccordé</span>`;
+  $('#pills').innerHTML=ph;
   const ban=$('#banner');
   if(step!=='projet'&&step!=='metre'&&L.plan&&!L.plan.cal){ban.textContent='Plan non étalonné — passez par l’étape Échelle pour des longueurs justes';ban.classList.remove('hide')}else ban.classList.add('hide');
 }
@@ -564,7 +631,7 @@ function placeItem(p){
     it.label=LABELS[placeType]+(gids.size+1);
   }
   if(DEFS[placeType].riser){it.gid=uid();it.vent=placeType==='chute'}
-  PJ.items.push(it);save();sel={kind:'item',id:it.id};renderProps();renderWorld();
+  PJ.items.push(it);pushRecent(placeType);save();sel={kind:'item',id:it.id};renderProps();renderWorld();
 }
 
 const cv=()=>$('#cv');
@@ -643,10 +710,14 @@ function rotSel(d=90){if(tool==='place'){ghost.rot=((ghost.rot+d)%360+360)%360;m
 function mirSel(){if(tool==='place'){ghost.mir=!ghost.mir;memGhost();renderWorld();return}const it=selItem();if(!it)return;pushUndo();it.mir=!it.mir;syncPipes();save();renderWorld();renderProps()}
 function selItem(){return sel&&sel.kind==='item'?PJ.items.find(i=>i.id===sel.id):null}
 function selPipe(){return sel&&sel.kind==='pipe'?PJ.pipes.find(i=>i.id===sel.id):null}
-function cycleFree(){const f=freePorts();if(!f.length)return;cycleFree.i=((cycleFree.i||0)+1)%f.length;const w=pw(f[cycleFree.i].it,f[cycleFree.i].p);const r=cv().getBoundingClientRect();view.k=Math.max(view.k,120);view.tx=r.width/2-w.x*view.k;view.ty=r.height/2-w.y*view.k;sel={kind:'item',id:f[cycleFree.i].it.id};renderProps();renderWorld()}
+function focusPt(w){const r=cv().getBoundingClientRect();view.k=Math.max(view.k,150);view.tx=r.width/2-w.x*view.k;view.ty=r.height/2-w.y*view.k}
+function cycleIssue(){const a=issues(LV);if(!a.length)return;cycleIssue.i=((cycleIssue.i??-1)+1)%a.length;const x=a[cycleIssue.i];focusPt(x.pt);sel={kind:'pipe',id:x.pipe};if(tool!=='select')setTool('select');renderProps();renderWorld()}
+function cycleOvl(){const a=overlaps(LV);if(!a.length)return;cycleOvl.i=((cycleOvl.i??-1)+1)%a.length;const it=PJ.items.find(i=>i.id===a[cycleOvl.i]);focusPt(it);sel={kind:'item',id:it.id};renderProps();renderWorld()}
+function cycleFree(){const f=freePorts().filter(x=>!x.p.multi);if(!f.length)return;cycleFree.i=((cycleFree.i||0)+1)%f.length;const w=pw(f[cycleFree.i].it,f[cycleFree.i].p);const r=cv().getBoundingClientRect();view.k=Math.max(view.k,120);view.tx=r.width/2-w.x*view.k;view.ty=r.height/2-w.y*view.k;sel={kind:'item',id:f[cycleFree.i].it.id};renderProps();renderWorld()}
 
 document.addEventListener('keydown',e=>{
-  if(!PJ||$('#home').style.display!=='none'&&!$('#home').classList.contains('hide'))return;
+  if(e.key==='Escape'&&!$('#modal').classList.contains('hide')){closeModal();return}
+  if(!PJ||!$('#home').classList.contains('hide')||!$('#modal').classList.contains('hide'))return;
   if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT'||e.target.tagName==='TEXTAREA')return;
   const k=e.key.toLowerCase();
   if((e.ctrlKey||e.metaKey)&&k==='z'){e.preventDefault();e.shiftKey?redo():undo();return}
@@ -669,35 +740,53 @@ document.addEventListener('keydown',e=>{
 document.addEventListener('keyup',e=>{if(e.key===' ')spaceDown=false});
 
 /* ---------- Panneaux ---------- */
-const STEPS=[['projet','Projet'],['plan','Plan'],['echelle','Échelle'],['trace','Tracé'],['metre','Métré']];
-function renderSteps(){$('#steps').innerHTML=STEPS.map((s,i)=>`<button class="${step===s[0]?'cur':''}" onclick="goStep('${s[0]}')"><b>${i+1}</b><span>${s[1]}</span></button>`).join('')}
+const ICP={back:'M15 6l-6 6 6 6',undo:'M9 14L4 9l5-5M4 9h11a5 5 0 0 1 0 10h-3',redo:'M15 14l5-5-5-5M20 9H9a5 5 0 0 0 0 10h3',
+ pdf:'M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5',pointer:'M6 3l12 9-5.5 1.2L15 19l-2.4 1-2.4-5.6L6 18z',
+ layers:'M12 3l9 5-9 5-9-5zM3 13l9 5 9-5',tag:'M3 12V4h8l10 10-8 8zM7.5 7.5h.01',siphon:'M7 4v7a5 5 0 0 0 10 0V4',
+ gear:'M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1',
+ search:'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4',plus:'M12 5v14M5 12h14',imp:'M12 3v12M7 10l5 5 5-5M5 21h14',
+ rot:'M20 12a8 8 0 1 1-3-6.2M20 4v5h-5',flip:'M12 3v18M9 7l-5 10h5zM15 7l5 10h-5z',trash:'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13',
+ fit:'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5',copy:'M8 8h11v11H8zM5 16V5h11',upload:'M12 15V3M7 8l5-5 5 5M5 21h14'};
+function IC(n,sz=18){return `<svg class="ic" width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${ICP[n]}"/></svg>`}
+const STEPS=[['plan','Plan'],['echelle','Échelle'],['trace','Tracé'],['metre','Métré']];
+function renderSteps(){$('#steps').innerHTML=STEPS.map(s=>`<button class="${step===s[0]?'cur':''}" onclick="goStep('${s[0]}')">${s[1]}</button>`).join('');$('#pname').textContent=PJ.info.name}
 function goStep(s){step=s;calib=null;draft=null;if(s!=='trace'&&tool!=='movePlan')tool='select';if(s!=='plan'&&tool==='movePlan')tool='select';sel=s==='trace'?sel:null;renderAll();if(s!=='projet'&&s!=='metre')setTimeout(()=>{if(!renderAll.fitted){fitView();renderAll.fitted=true}},0)}
-function renderLevels(){
-  $('#levels').innerHTML=PJ.levels.map(l=>`<button class="${l.id===LV?'on':''}" onclick="setLevel('${l.id}')">${esc(l.name)}</button>`).join('')+
-  `<span style="flex:1"></span><span class="leg"><span><span class="sw" style="border-color:${NETS.EF.color}"></span> EF</span><span><span class="sw" style="border-color:${NETS.EC.color}"></span> EC</span><span><span class="sw" style="border-color:${NETS.EV.color};border-top-style:dashed"></span> Évac.</span></span>
-  <button onclick="zoomBy(1.25)" title="Zoom avant">+</button><button onclick="zoomBy(.8)" title="Zoom arrière">−</button><button onclick="fitView()" title="Tout voir (F)">Tout voir</button>`;
-}
-function setLevel(id){LV=id;sel=null;draft=null;renderLevels();renderProps();renderRight();fitView()}
-function palIcon(type){const d=DEFS[type],it={type,x:0,y:0,n:4,net:'EF'},s=sizeOf(it),m=Math.max(s.w,s.h)*.62+.02;let ports='';portsOf(it).forEach(p=>{const n=NETS[p.net];ports+=`<circle cx="${p.x}" cy="${p.y}" r="${m*.09}" fill="${n.fill}" stroke="${n.color}" stroke-width="1.5" style="vector-effect:non-scaling-stroke"/>`});
+function renderLevels(){$('#lvtabs').innerHTML=PJ.levels.map(l=>`<button class="${l.id===LV?'on':''}" onclick="setLevel('${l.id}')">${esc(l.name)}</button>`).join('')}
+function setLevel(id){LV=id;sel=null;draft=null;renderLevels();renderProps();renderRight();if(step==='projet'||step==='metre')goStep('trace');else fitView()}
+function palIcon(type){const d=DEFS[type],it={type,x:0,y:0,n:4,net:'EF'},s=sizeOf(it),m=Math.max(s.w,s.h)*.62+.02;let ports='';portsOf(it).forEach(p=>{const n=NETS[p.net];ports+=`<circle cx="${p.x}" cy="${p.y}" r="${m*.09}" fill="#fff" stroke="${n.color}" stroke-width="1.6" style="vector-effect:non-scaling-stroke"/>`});
   return `<svg viewBox="${-m*1.3} ${-m} ${m*2.6} ${m*2}"><g style="vector-effect:non-scaling-stroke">${d.draw(it).replace(/stroke-width="([\d.]+)"/g,'stroke-width="$1" vector-effect="non-scaling-stroke"')}</g>${ports}</svg>`}
+let libCat='Sanitaires',libQ='';
+const CATSH={'Sanitaires':'Sanitaires','Cuisine & buanderie':'Cuisine','Production & distribution':'Réseau','Assainissement':'Assain.'};
+function recents(){try{return JSON.parse(localStorage.getItem('ap_recent')||'[]').filter(t=>DEFS[t])}catch(e){return[]}}
+function pushRecent(t){const r=[t,...recents().filter(x=>x!==t)].slice(0,4);try{localStorage.setItem('ap_recent',JSON.stringify(r))}catch(e){}}
+function palGrid(){const q=libQ.trim().toLowerCase();const keys=Object.keys(DEFS).filter(k=>q?DEFS[k].name.toLowerCase().includes(q):DEFS[k].cat===libCat);
+  return keys.length?`<div class="pal">${keys.map(k=>`<button class="${tool==='place'&&placeType===k?'on':''}" onclick="setTool('place','${k}')" title="${DEFS[k].name}">${palIcon(k)}${DEFS[k].name}</button>`).join('')}</div>`:'<p class="hint">Aucun appareil trouvé.</p>'}
+function renderRail(){
+  const r=$('#rail');
+  r.innerHTML=`<button class="rb ${tool==='select'?'on':''}" onclick="setTool('select')" title="Sélection (V)">${IC('pointer')}</button>
+  ${['EF','EC','EV'].map((n,i)=>`<button class="rb net ${tool==='pipe'&&curNet===n?'on':''}" style="border-left-color:${NETS[n].color};${n==='EV'?'border-left-style:dashed':''}" onclick="curNet='${n}';setTool('pipe')" title="Tracer : ${NETS[n].name} (${i+1})">${n}</button>`).join('')}
+  <div class="rsep"></div>
+  <button class="rb ${showLabels?'on':''}" onclick="showLabels=!showLabels;renderRail();renderWorld()" title="Étiquettes des tuyaux">${IC('tag')}</button>
+  <button class="rb ${PJ.info.siph!==false?'on':''}" onclick="PJ.info.siph=PJ.info.siph===false;save();renderRail();renderWorld()" title="Repères siphon">${IC('siphon')}</button>
+  <button class="rb ${showUnder?'on':''}" onclick="showUnder=!showUnder;renderRail();renderWorld()" title="Calque du niveau inférieur">${IC('layers')}</button>`;
+  const ab=$('#anglebox');
+  if(step==='trace'&&tool==='pipe'){ab.classList.remove('hide');
+    const opts=curNet==='EV'?[['com','Coudes du commerce'],[0,'Libre']]:[[90,'90°'],[45,'45°'],[0,'Libre']];
+    ab.innerHTML=`<span>${curNet==='EV'?'Évacuation':NETS[curNet].name}</span>`+opts.map(a=>`<button class="${angleModes[curNet]===a[0]?'on':''}" onclick="angleModes[curNet]=${typeof a[0]==='string'?"'"+a[0]+"'":a[0]};renderRail()">${a[1]}</button>`).join('')+(curNet==='EV'&&angleModes.EV==='com'?'<span>15° · 30° · 45° · 67°30 · 87°30</span>':'');
+  } else ab.classList.add('hide');
+}
 function renderLeft(){
-  const el=$('#left');
+  const el=$('#left');renderRail();
   if(step==='trace'){
-    let h=`<h3 style="margin-top:0">Outils</h3><div class="tools">
-      <button class="${tool==='select'?'on':''}" onclick="setTool('select')">Sélection <span class="kbd">V</span></button>
-      <button class="${tool==='pipe'?'on':''}" onclick="setTool('pipe')">Tracer <span class="kbd">T</span></button></div>
-      <div class="tools" style="margin-top:6px;grid-template-columns:1fr 1fr 1fr">${['EF','EC','EV'].map((n,i)=>`<button class="${tool==='pipe'&&curNet===n?'on':''}" onclick="curNet='${n}';setTool('pipe')" title="${NETS[n].name} (${i+1})"><span class="sw" style="border-color:${NETS[n].color};${n==='EV'?'border-top-style:dashed':''}"></span>${n==='EV'?'Évac':n}</button>`).join('')}</div>
-      <label>Angles — ${curNet==='EV'?'évacuation':NETS[curNet].name.toLowerCase()}</label><div class="tools" style="grid-template-columns:${curNet==='EV'?'2fr 1fr':'1fr 1fr 1fr'}">${(curNet==='EV'?[['com','Coudes du commerce'],[0,'Libre']]:[[90,'90°'],[45,'45°'],[0,'Libre']]).map(a=>`<button class="${angleModes[curNet]===a[0]?'on':''}" onclick="angleModes[curNet]=${typeof a[0]==='string'?"'"+a[0]+"'":a[0]};renderLeft()">${a[1]}</button>`).join('')}</div>
-      ${curNet==='EV'&&angleModes.EV==='com'?'<p class="hint" style="margin:6px 0 0">15° · 30° · 45° · 67°30 · 87°30</p>':''}
-      <div style="margin-top:8px;font-size:12.5px"><label style="display:flex;gap:6px;align-items:center;margin:4px 0;color:var(--txt)"><input type="checkbox" style="width:auto" ${showLabels?'checked':''} onchange="showLabels=this.checked;renderWorld()"> Étiquettes des tuyaux</label>
-      <label style="display:flex;gap:6px;align-items:center;margin:4px 0;color:var(--txt)"><input type="checkbox" style="width:auto" ${PJ.info.siph!==false?'checked':''} onchange="PJ.info.siph=this.checked;save();renderWorld()"> Repères siphon</label>
-      <label style="display:flex;gap:6px;align-items:center;margin:4px 0;color:var(--txt)"><input type="checkbox" style="width:auto" ${showUnder?'checked':''} onchange="showUnder=this.checked;renderWorld()"> Calque du niveau inférieur</label></div>`;
-    CATS.forEach(c=>{h+=`<h3>${c}</h3><div class="pal">`+Object.keys(DEFS).filter(k=>DEFS[k].cat===c).map(k=>`<button class="${tool==='place'&&placeType===k?'on':''}" onclick="setTool('place','${k}')" title="${DEFS[k].name}">${palIcon(k)}${DEFS[k].name}</button>`).join('')+`</div>`});
-    el.innerHTML=h;
+    const rc=recents();
+    el.innerHTML=`<div class="lsrch">${IC('search',16)}<input id="libq" placeholder="Chercher un appareil" value="${esc(libQ)}" oninput="libQ=this.value;$('#palg').innerHTML=palGrid()"></div>
+    <div class="cats">${CATS.map(c=>`<button class="${!libQ&&libCat===c?'on':''}" onclick="libCat='${c}';libQ='';renderLeft()">${CATSH[c]}</button>`).join('')}</div>
+    <div id="palg">${palGrid()}</div>
+    ${rc.length?`<h3>Récents</h3><div class="pal">${rc.map(k=>`<button class="${tool==='place'&&placeType===k?'on':''}" onclick="setTool('place','${k}')">${palIcon(k)}${DEFS[k].name}</button>`).join('')}</div>`:''}`;
   } else if(step==='plan'){
-    el.innerHTML=`<h3 style="margin-top:0">Étape 2 — Plan</h3><p class="hint">Importez le plan de chaque niveau (export PNG/JPG ou PDF de Rayon, ArchiCAD, AutoCAD…).</p><p class="hint">Sans plan, vous pouvez dessiner sur la grille (1 carreau = 1 m).</p><p class="hint">Si les plans des niveaux ne se superposent pas, utilisez « Décaler le plan » pour les aligner : les chutes tomberont au même endroit.</p>`;
+    el.innerHTML=`<h3 style="margin-top:0">Plan</h3><p class="hint">Importez le plan de chaque niveau : export PNG, JPG ou PDF de Rayon, ArchiCAD, AutoCAD…</p><p class="hint">Sans plan, vous dessinez sur la grille (1 carreau = 1 m).</p><p class="hint">Si les plans des niveaux ne se superposent pas, utilisez « Décaler le plan » pour les aligner : les chutes tomberont au même endroit.</p>`;
   } else if(step==='echelle'){
-    el.innerHTML=`<h3 style="margin-top:0">Étape 3 — Échelle</h3><p class="hint">Choisissez une cote connue du plan (une façade, une pièce cotée). Plus elle est longue, plus l’échelle est précise.</p><p class="hint">Étalonnez chaque niveau avant de poser les appareils : l’échelle règle les longueurs du métré.</p>`;
+    el.innerHTML=`<h3 style="margin-top:0">Échelle</h3><p class="hint">Choisissez une cote connue du plan (une façade, une pièce cotée). Plus elle est longue, plus l’échelle est précise.</p><p class="hint">Étalonnez chaque niveau avant de poser les appareils : l’échelle règle les longueurs du métré.</p>`;
   } else el.innerHTML='';
 }
 function renderRight(){
@@ -736,8 +825,8 @@ function applyCalib(){
   calib=null;save();renderRight();fitView();setHint(hintFor());
 }
 function removePlan(){if(!confirm('Retirer le plan de ce niveau ?'))return;pushUndo();levelOf(LV).plan=null;save();renderRight();renderWorld()}
-async function loadPlan(inp){
-  const f=inp.files[0];if(!f)return;
+async function loadPlan(inp){const f=inp.files[0];inp.value='';if(f)await loadPlanFile(f)}
+async function loadPlanFile(f,toScale){
   let src;
   try{
     if(f.type==='application/pdf'||/\.pdf$/i.test(f.name)){
@@ -753,15 +842,15 @@ async function loadPlan(inp){
     pushUndo();const L=levelOf(LV);
     const ppm=Math.max(img.width,img.height)/20; // hypothèse : plan ≈ 20 m avant étalonnage
     L.plan={src,w:img.width,h:img.height,ppm,ox:0,oy:0,op:.6,cal:false};srcCache[L.id]=src;
-    save();renderRight();fitView();setHint('Plan importé. Passez à l’étape Échelle pour l’étalonner.');
-  };img.src=src;inp.value='';
+    save();if(toScale){step='echelle';calib={pts:[]};renderAll()}else renderRight();fitView();setHint(toScale?hintFor():'Plan importé. Passez à l’étape Échelle pour l’étalonner.');
+  };img.src=src;
 }
 function renderProps(){
   if(step!=='trace'){return}
   const el=$('#right');const it=selItem(),pp=selPipe();
   if(it){
     const d=DEFS[it.type];
-    let h=`<h3 style="margin-top:0">${esc(d.name)}</h3>`;
+    let h=`<div class="ptitle"><h3>${esc(d.name)}</h3></div>`;
     if(LABELS[it.type]&&it.type!=='chauffe')h+=`<label>Repère</label><input value="${esc(it.label||LABELS[it.type])}" onchange="setProp('label',this.value,true)">`;
     if(it.type==='chauffe')h+=`<label>Capacité (L)</label><select onchange="setProp('cap',+this.value)">${[30,50,80,100,150,200,300].map(v=>`<option ${v==(it.cap||100)?'selected':''}>${v}</option>`).join('')}</select>`;
     if(it.type==='nourrice'||it.type==='colonne')h+=`<label>Réseau</label><select onchange="setProp('net',this.value,true)"><option value="EF" ${it.net!=='EC'?'selected':''}>Eau froide</option><option value="EC" ${it.net==='EC'?'selected':''}>Eau chaude</option></select>`;
@@ -771,18 +860,18 @@ function renderProps(){
       <div class="row">${rd?`<div><label>Diamètre (cm)</label><input type="number" min="10" step="1" value="${Math.round(sz.w*100)}" onchange="setDim('w',this.value)"></div>`:`<div><label>Longueur (cm)</label><input type="number" min="5" step="1" value="${Math.round(sz.w*100)}" onchange="setDim('w',this.value)"></div><div><label>Largeur (cm)</label><input type="number" min="5" step="1" value="${Math.round(sz.h*100)}" onchange="setDim('h',this.value)"></div>`}</div>
       ${it.type==='douche'?`<label style="display:flex;gap:6px;align-items:center;margin-top:8px;color:var(--txt)"><input type="checkbox" style="width:auto" ${it.style==='ital'?'checked':''} onchange="setProp('style',this.checked?'ital':null)"> Douche à l'italienne (sans receveur)</label>`:''}
       <button style="width:100%;margin-top:8px" onclick="saveDefault()">Utiliser par défaut pour : ${esc(d.name.toLowerCase())}</button><div id="dfMsg" class="hint"></div>`}
-    if(!d.riser)h+=`<div style="display:flex;gap:6px;margin-top:12px"><button onclick="rotSel(90)">Pivoter <span class="kbd">R</span></button><button onclick="mirSel()">Miroir <span class="kbd">M</span></button></div>`;
+    if(!d.riser)h+=`<div class="ibtns"><button onclick="rotSel(90)" title="Pivoter (R)">${IC('rot')}</button><button onclick="mirSel()" title="Miroir (M)">${IC('flip')}</button><button class="dng" onclick="delSel()" title="Supprimer (Suppr)">${IC('trash')}</button></div>`;
     if(d.riser){
       const grp=PJ.items.filter(i=>i.gid===it.gid);
       h+=`<label>Niveaux traversés</label>`+PJ.levels.map(l=>`<label style="display:flex;gap:6px;align-items:center;margin:3px 0;color:var(--txt)"><input type="checkbox" style="width:auto" ${grp.some(i=>i.lv===l.id)?'checked':''} ${l.id===it.lv?'disabled':''} onchange="toggleRiserLevel('${l.id}',this.checked)"> ${esc(l.name)}</label>`).join('');
       if(it.type==='chute')h+=`<label style="display:flex;gap:6px;align-items:center;margin-top:10px;color:var(--txt)"><input type="checkbox" style="width:auto" ${it.vent?'checked':''} onchange="setProp('vent',this.checked,true)"> Prolongée en ventilation (toiture)</label>`;
       h+=`<p class="hint">La ${it.type==='chute'?'chute':'colonne'} apparaît sur chaque niveau coché : placez-la au même endroit et raccordez-y les tuyaux du niveau.</p>`;
     }
-    h+=`<h3>Points de raccordement</h3><table>`+portsOf(it).map(p=>{const c=conns(it.id,p.id),n=NETS[p.net],list=DIA[p.net];
+    h+=`<h3>Raccordements</h3><table>`+portsOf(it).map(p=>{const c=conns(it.id,p.id),n=NETS[p.net],list=DIA[p.net];
       return `<tr><td><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${c?n.color:'#fff'};border:2px solid ${n.color};vertical-align:-1px"></span> ${p.role||n.name}</td><td style="width:84px"><select style="padding:3px 4px" onchange="setDia('${p.id}',+this.value)">${list.map(v=>`<option ${v==p.dia?'selected':''}>${v}</option>`).join('')}</select></td></tr>`}).join('')+`</table>`;
     const free=portsOf(it).filter(p=>!conns(it.id,p.id)&&!p.multi).length;
     if(free)h+=`<p class="hint" style="color:#a2520d">${free} point${free>1?'s':''} à raccorder.</p>`;
-    h+=`<button class="dng" style="margin-top:14px;width:100%" onclick="delSel()">Supprimer <span class="kbd">Suppr</span></button>`;
+    if(d.riser)h+=`<button class="dng" style="margin-top:14px;width:100%" onclick="delSel()">${IC('trash',16)} Supprimer</button>`;
     el.innerHTML=h;return;
   }
   if(pp){
@@ -918,7 +1007,7 @@ function printPDF(){
     if(l.plan){const p=l.plan;svg+=`<image href="${p.src}" x="${p.ox||0}" y="${p.oy||0}" width="${p.w/p.ppm}" height="${p.h/p.ppm}" opacity="${p.op??.6}" preserveAspectRatio="none"/>`}
     svg+=`<g style="--x:0">`;
     itemsL(l.id).forEach(it=>svg+=itemSVG(it));
-    pipesL(l.id).forEach(pp=>svg+=pipeSVG(pp,{print:true}));svg+=arrowsSVG(pipesL(l.id),1.4*s/1000);
+    pipesL(l.id).forEach(pp=>svg+=pipeSVG(pp,{print:true}));svg+=arrowsSVG(pipesL(l.id),1.8*s/1000);
     const fsP=2.3*s/1000;svg+=labelsSVG(pipesL(l.id),itemsL(l.id),fsP);if(PJ.info.siph!==false)svg+=siphSVG(itemsL(l.id),1.5*s/1000);
     itemsL(l.id).forEach(it=>svg+=itemLabel(it,2.6*s/1000));
     itemsL(l.id).forEach(it=>svg+=portsSVG(it,{print:true,k:kp}));
@@ -935,62 +1024,110 @@ function printPDF(){
 /* ---------- Projet ---------- */
 function renderProjet(){
   const pg=$('#page');const i=PJ.info,el=elevations();
-  pg.innerHTML=`<div class="card" style="max-width:760px"><h2>Projet</h2>
+  pg.innerHTML=`<div style="max-width:760px;margin-bottom:12px"><button onclick="goStep('trace')">${IC('back',16)} Retour au tracé</button></div><div class="card" style="max-width:760px"><h2>Projet</h2>
     <div class="row"><div><label>Nom du projet</label><input value="${esc(i.name)}" onchange="PJ.info.name=this.value;save();$('#pname').textContent=this.value"></div><div><label>Client</label><input value="${esc(i.client)}" onchange="PJ.info.client=this.value;save()"></div></div>
     <div class="row"><div><label>Lieu</label><input value="${esc(i.lieu)}" onchange="PJ.info.lieu=this.value;save()"></div><div><label>Alimentation EF/EC</label><select onchange="PJ.info.mat=this.value;save()"><option ${i.mat==='PER'?'selected':''}>PER</option><option ${i.mat==='Multicouche'?'selected':''}>Multicouche</option></select></div></div></div>
     <div class="card" style="max-width:760px"><h2>Niveaux</h2>
     <table><thead><tr><th>Niveau</th><th class="n">Hauteur d’étage (m)</th><th class="n">Altitude</th><th></th></tr></thead><tbody>
     ${PJ.levels.map((l,ix)=>`<tr><td><input value="${esc(l.name)}" onchange="levelOf('${l.id}').name=this.value;save();renderLevels()"></td><td class="n" style="width:150px"><input type="number" step="0.05" min="2" value="${l.h}" style="text-align:right" onchange="levelOf('${l.id}').h=+this.value;save();renderProjet()"></td><td class="n">${fmt(el[l.id])} m</td><td style="width:40px">${PJ.levels.length>1?`<button class="dng" title="Supprimer le niveau" onclick="delLevel('${l.id}')">✕</button>`:''}</td></tr>`).join('')}
-    </tbody></table><button style="margin-top:10px" onclick="addLevel()">+ Ajouter un niveau</button>
+    </tbody></table><div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap"><button onclick="addLevel()">${IC('plus',15)} Étage</button><button onclick="addLevel('ter')">${IC('plus',15)} Terrasse</button><button onclick="addLevel('ss')">${IC('plus',15)} Sous-sol</button></div>
     <p class="hint">La hauteur d’étage sert à calculer la longueur des chutes et des colonnes montantes.</p></div>
     <div class="card" style="max-width:760px"><h2>Fichier</h2><p class="hint">Le projet est enregistré automatiquement sur cet appareil. Exportez-le pour le sauvegarder ou l’ouvrir sur un autre ordinateur.</p>
     <div style="display:flex;gap:8px"><button onclick="exportJSON()">Exporter le projet</button><button onclick="dupProject()">Dupliquer</button></div></div>`;
 }
-function addLevel(){pushUndo();const n=PJ.levels.length;PJ.levels.push({id:uid(),name:n?'R+'+n:'RDC',h:3,plan:null});save();renderLevels();renderProjet()}
+function addLevel(kind){pushUndo();const lv={id:uid(),h:3,plan:null};
+  if(kind==='ss'){lv.name='Sous-sol';PJ.levels.unshift(lv)}
+  else if(kind==='ter'){lv.name='Terrasse';lv.h=1;PJ.levels.push(lv)}
+  else{const n=PJ.levels.filter(l=>/^R\+\d+$/.test(l.name)).length+1,ti=PJ.levels.findIndex(l=>l.name==='Terrasse');lv.name='R+'+n;if(ti>=0)PJ.levels.splice(ti,0,lv);else PJ.levels.push(lv)}
+  save();renderLevels();renderProjet()}
 function delLevel(id){const n=itemsL(id).length+pipesL(id).length;if(!confirm(n?`Ce niveau contient ${n} élément(s). Le supprimer ?`:'Supprimer ce niveau ?'))return;pushUndo();PJ.levels=PJ.levels.filter(l=>l.id!==id);PJ.items=PJ.items.filter(i=>i.lv!==id);PJ.pipes=PJ.pipes.filter(p=>p.lv!==id);if(LV===id)LV=PJ.levels[0].id;syncPipes();save();renderLevels();renderProjet()}
 function exportJSON(){const b=new Blob([JSON.stringify(PJ)],{type:'application/json'});dl(b,`${PJ.info.name||'projet'}.archiplomb.json`)}
 async function dupProject(){const c=JSON.parse(JSON.stringify(PJ));c.id=uid();c.info.name+=' (copie)';c.created=c.updated=Date.now();await dbPut(c);openProject(c)}
 
 /* ---------- Accueil ---------- */
-async function goHome(){if(PJ){clearTimeout(saveT);await dbPut(PJ)}PJ=null;$('#home').classList.remove('hide');$('#home').style.display='';renderHome()}
+async function goHome(){if(PJ){clearTimeout(saveT);await dbPut(PJ)}PJ=null;$('#home').classList.remove('hide');renderHome()}
+function withPJ(p,fn){const o=PJ,ol=LV;PJ=p;LV=p.levels[0].id;try{return fn()}catch(e){return null}finally{PJ=o;LV=ol}}
+function thumb(p){return withPJ(p,()=>{const L=p.levels.find(l=>itemsL(l.id).length||pipesL(l.id).length)||p.levels[0];const b=levelBounds(L.id,!!L.plan);
+  let g='';if(L.plan&&L.plan.src)g+=`<image href="${L.plan.src}" x="${L.plan.ox||0}" y="${L.plan.oy||0}" width="${L.plan.w/L.plan.ppm}" height="${L.plan.h/L.plan.ppm}" opacity=".35" preserveAspectRatio="none"/>`;
+  itemsL(L.id).forEach(it=>g+=itemSVG(it));pipesL(L.id).forEach(pp=>g+=pipeSVG(pp,{print:true}));
+  return `<svg viewBox="${b.x} ${b.y} ${b.w} ${b.h}" preserveAspectRatio="xMidYMid meet">${g}</svg>`})||''}
+function pstate(p){return withPJ(p,()=>{let f=0,e=0;p.levels.forEach(l=>{f+=freePorts(l.id).filter(x=>!x.p.multi).length;e+=issues(l.id).length+overlaps(l.id).length});return{f,e}})||{f:0,e:0}}
+const lvLabel=p=>p.levels.length===1?p.levels[0].name:`${p.levels[0].name} → ${p.levels[p.levels.length-1].name}`;
+function ago(t){const d=Math.floor((Date.now()-t)/864e5);return d<=0?'aujourd’hui':d===1?'hier':d<30?`il y a ${d} jours`:new Date(t).toLocaleDateString('fr-FR')}
 async function renderHome(){
-  const all=(await dbAll()).sort((a,b)=>b.updated-a.updated);
-  $('#plist').innerHTML=all.length?all.map(p=>`<div class="pj" onclick="openId('${p.id}')"><svg width="30" height="30" viewBox="0 0 44 44"><rect width="44" height="44" rx="9" fill="#e7eef5"/><path d="M22 10 C22 10 14 20 14 26 a8 8 0 0 0 16 0 C30 20 22 10 22 10Z" fill="#1B3A52"/></svg><div class="t"><b>${esc(p.info.name)}</b><span>${esc(p.info.client||'')}${p.info.client?' · ':''}${p.levels.length} niveau${p.levels.length>1?'x':''} · ${p.items.length} appareils · modifié le ${new Date(p.updated).toLocaleDateString('fr-FR')}</span></div><button class="dng" onclick="event.stopPropagation();delProject('${p.id}')">Supprimer</button></div>`).join(''):`<p class="hint">Aucun projet pour l’instant. Créez le premier ci-dessus.</p>`;
-  const lg=localStorage.getItem('ap_logo');$('#logoPrev').style.display=lg?'':'none';if(lg)$('#logoPrev').src=lg;$('#logoDel').classList.toggle('hide',!lg);
+  $('#btnSet').innerHTML=IC('gear',16)+' Paramètres';$('#btnNew').innerHTML=IC('plus',16)+' Nouveau projet';if(!$('#srchBox svg'))$('#srchBox').insertAdjacentHTML('afterbegin',IC('search',16));
+  const q=($('#q').value||'').trim().toLowerCase();
+  const all=(await dbAll()).sort((a,b)=>b.updated-a.updated).filter(p=>!q||(p.info.name+' '+(p.info.client||'')+' '+(p.info.lieu||'')).toLowerCase().includes(q));
+  let h=all.map(p=>{const st=pstate(p),n=p.items.length;
+    const chip=!n?'<span class="chip mut">Vide</span>':st.e?`<span class="chip err">${st.e} erreur${st.e>1?'s':''}</span>`:st.f?`<span class="chip warn">${st.f} point${st.f>1?'s':''} à raccorder</span>`:'<span class="chip ok">Complet</span>';
+    return `<div class="pcard" onclick="openId('${p.id}')"><div class="thumb">${thumb(p)}</div>
+      <div class="pact"><button title="Dupliquer" onclick="event.stopPropagation();dupId('${p.id}')">${IC('copy',15)}</button><button class="dng" title="Supprimer" onclick="event.stopPropagation();delProject('${p.id}')">${IC('trash',15)}</button></div>
+      <div class="pbody"><b>${esc(p.info.name)}</b><div class="sub">${esc([p.info.client,lvLabel(p),p.info.lieu].filter(Boolean).join(' · '))}</div><div class="prow">${chip}<span class="sub" style="margin:0">modifié ${ago(p.updated)}</span></div></div></div>`}).join('');
+  if(!all.length&&q)h=`<div class="empty">Aucun projet ne correspond à « ${esc(q)} ».</div>`;
+  h+=`<button class="newcard" onclick="$('#impjson').click()">${IC('imp',22)}<span>Ouvrir un fichier projet</span></button>`;
+  if(!all.length&&!q)h=`<div class="empty"><b style="color:var(--txt);font-size:15px">Commencez votre premier plan de plomberie</b><br>Créez un projet, déposez le plan et posez vos appareils.<br><br><button class="acc" onclick="openNew()">${IC('plus',16)} Nouveau projet</button></div>`+h;
+  $('#plist').innerHTML=h;
 }
 async function openId(id){const all=await dbAll();const p=all.find(x=>x.id===id);if(p)openProject(p)}
+async function dupId(id){const all=await dbAll();const p=all.find(x=>x.id===id);if(!p)return;const c=JSON.parse(JSON.stringify(p));c.id=uid();c.info.name+=' (copie)';c.created=c.updated=Date.now();await dbPut(c);renderHome()}
 async function delProject(id){if(!confirm('Supprimer définitivement ce projet ?'))return;await dbDel(id);renderHome()}
-async function newProject(){
-  const name=$('#np_name').value.trim()||'Nouveau projet';const n=+$('#np_lv').value;
-  const levels=[];for(let i=0;i<n;i++)levels.push({id:uid(),name:i?'R+'+i:'RDC',h:3,plan:null});
-  const p={id:uid(),created:Date.now(),updated:Date.now(),info:{name,client:$('#np_client').value.trim(),lieu:$('#np_lieu').value.trim(),mat:$('#np_mat').value,marge:10},levels,items:[],pipes:[]};
-  await dbPut(p);$('#np_name').value='';$('#np_client').value='';$('#np_lieu').value='';openProject(p,'plan');
+function openModal(h){$('#mbox').innerHTML=h;$('#modal').classList.remove('hide')}
+function closeModal(){$('#modal').classList.add('hide');$('#mbox').innerHTML=''}
+let NP={top:1,mat:'PER',file:null};
+function openNew(){NP={top:1,mat:'PER',file:null};renderNew();setTimeout(()=>$('#np_name')&&$('#np_name').focus(),30)}
+function renderNew(){const v=id=>$(id)?$(id).value:'';const nm=v('#np_name'),cl=v('#np_client'),li=v('#np_lieu');
+  openModal(`<h2>Nouveau projet</h2>
+  <div class="row"><div><label>Nom du projet</label><input id="np_name" placeholder="Duplex Nguekhokh" value="${esc(nm)}"></div><div><label>Client</label><input id="np_client" placeholder="Nom du client" value="${esc(cl)}"></div></div>
+  <label>Lieu</label><input id="np_lieu" placeholder="Dakar" value="${esc(li)}">
+  <label>Bâtiment jusqu’au</label><div class="seg">${[0,1,2,3,4].map(i=>`<button class="${NP.top===i?'on':''}" onclick="NP.top=${i};renderNew()">${i?'R+'+i:'RDC'}</button>`).join('')}</div>
+  <div class="hint" style="margin-top:4px">${NP.top?`${NP.top+1} niveaux : RDC${Array.from({length:NP.top},(_,i)=>', R+'+(i+1)).join('')}. Vous pourrez en ajouter (terrasse, sous-sol).`:'Un seul niveau : RDC.'}</div>
+  <label>Alimentation eau froide / eau chaude</label><div class="seg">${['PER','Multicouche'].map(m=>`<button class="${NP.mat===m?'on':''}" onclick="NP.mat='${m}';renderNew()">${m}</button>`).join('')}</div>
+  <div class="drop" id="npDrop" onclick="$('#npFile').click()">${NP.file?`${IC('pdf',16)} ${esc(NP.file.name)} — <u>changer</u>`:`${IC('upload',16)} Déposer le plan du RDC (PNG, JPG, PDF) — facultatif`}</div>
+  <input type="file" id="npFile" accept="image/*,application/pdf" class="hide" onchange="NP.file=this.files[0]||null;renderNew()">
+  <div id="npErr" style="color:#b42318;font-size:12.5px;margin-top:8px"></div>
+  <div class="mfoot"><button class="ghost" onclick="closeModal()">Annuler</button><button class="pri" onclick="newProject()">Créer et commencer</button></div>`);
+  const d=$('#npDrop');d.ondragover=e=>{e.preventDefault();d.classList.add('ov')};d.ondragleave=()=>d.classList.remove('ov');d.ondrop=e=>{e.preventDefault();NP.file=e.dataTransfer.files[0]||null;renderNew()};
 }
+async function newProject(){
+  const name=$('#np_name').value.trim();if(!name){$('#npErr').textContent='Donnez un nom au projet.';$('#np_name').focus();return}
+  const levels=[];for(let i=0;i<=NP.top;i++)levels.push({id:uid(),name:i?'R+'+i:'RDC',h:3,plan:null});
+  const p={id:uid(),created:Date.now(),updated:Date.now(),info:{name,client:$('#np_client').value.trim(),lieu:$('#np_lieu').value.trim(),mat:NP.mat,marge:10},levels,items:[],pipes:[]};
+  const f=NP.file;await dbPut(p);closeModal();
+  if(f){openProject(p,'plan');await loadPlanFile(f,true)}else openProject(p,'trace');
+}
+function openSettings(){const lg=localStorage.getItem('ap_logo'),df=Object.keys(getDefaults()).length;
+  openModal(`<h2>Paramètres</h2>
+  <label>Logo du cartouche (plans PDF)</label>
+  <div style="display:flex;gap:10px;align-items:center">${lg?`<img src="${lg}" style="height:48px;border:1px solid var(--line);border-radius:6px;padding:3px">`:'<span class="hint">Aucun logo</span>'}<button onclick="$('#logoIn').click()">${lg?'Changer':'Choisir le logo'}</button>${lg?`<button class="dng" onclick="setLogo(null)">Retirer</button>`:''}<input type="file" id="logoIn" accept="image/*" class="hide" onchange="loadLogo(this)"></div>
+  <label>Tailles d’appareils par défaut</label><div class="hint">${df?df+' type'+(df>1?'s':'')+' réglé'+(df>1?'s':'')+'.':'Aucune taille personnalisée.'} Elles se règlent depuis le panneau d’un appareil.</div>
+  ${df?`<button style="margin-top:6px" onclick="localStorage.removeItem('ap_defaults');openSettings()">Revenir aux tailles standard</button>`:''}
+  <label>Orientation mémorisée à la pose</label><button onclick="localStorage.removeItem('ap_orient');ghostMem={};this.textContent='Réinitialisée'">Réinitialiser</button>
+  <div class="mfoot"><button class="pri" onclick="closeModal()">Fermer</button></div>`)}
 async function importJSON(inp){const f=inp.files[0];if(!f)return;try{const p=JSON.parse(await f.text());if(!p.levels||!p.items)throw new Error('format');p.id=p.id||uid();await dbPut(p);openProject(p)}catch(e){alert('Ce fichier n’est pas un projet ArchiPlomb.')}inp.value=''}
 function loadLogo(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const img=new Image();img.onload=()=>{const c=document.createElement('canvas'),s=Math.min(1,400/Math.max(img.width,img.height));c.width=img.width*s;c.height=img.height*s;c.getContext('2d').drawImage(img,0,0,c.width,c.height);setLogo(c.toDataURL('image/png'))};img.src=r.result};r.readAsDataURL(f);inp.value=''}
-function setLogo(v){if(v)localStorage.setItem('ap_logo',v);else localStorage.removeItem('ap_logo');renderHome()}
+function setLogo(v){try{if(v)localStorage.setItem('ap_logo',v);else localStorage.removeItem('ap_logo')}catch(e){}openSettings()}
 function openProject(p,st){
-  PJ=p;PJ.info.marge=PJ.info.marge??10;LV=p.levels[0].id;UNDO=[];REDO=[];sel=null;draft=null;tool='select';srcCache={};
+  PJ=p;PJ.info.marge=PJ.info.marge??10;LV=p.levels[0].id;UNDO=[];REDO=[];sel=null;draft=null;tool='select';srcCache={};libQ='';
   p.levels.forEach(l=>{if(l.plan)srcCache[l.id]=l.plan.src});
-  $('#home').classList.add('hide');$('#pname').textContent=p.info.name;
+  $('#home').classList.add('hide');
   step=st||(p.items.length?'trace':'plan');renderAll.fitted=false;renderAll();
   setTimeout(()=>{fitView();renderAll.fitted=true},0);
 }
 function renderAll(){
   if(!PJ)return;renderSteps();renderLevels();renderLeft();renderRight();
   const canvas=step!=='projet'&&step!=='metre';
-  $('#cvwrap').classList.toggle('hide',!canvas);$('#levels').classList.toggle('hide',!canvas);$('#page').classList.toggle('hide',canvas);
-  $('#left').classList.toggle('hide',!canvas);$('#right').classList.toggle('hide',!canvas);
-  $('#app').style.gridTemplateColumns=canvas?'':'minmax(0,1fr)';
+  $('#cvwrap').classList.toggle('hide',!canvas);$('#page').classList.toggle('hide',canvas);$('#status').classList.toggle('hide',!canvas);
+  $('#rail').classList.toggle('hide',step!=='trace');$('#left').classList.toggle('hide',!canvas);$('#right').classList.toggle('hide',!canvas);
+  $('#app').style.gridTemplateColumns=!canvas?'minmax(0,1fr)':step==='trace'?'':'220px minmax(0,1fr) 264px';
   if(step==='projet')renderProjet();if(step==='metre')renderMetre();
   if(canvas)renderWorld();setHint(canvas?hintFor():'');
 }
-
 /* ---------- Démarrage ---------- */
 window.addEventListener('resize',()=>{if(PJ)renderWorld()});
 (async()=>{
   const c=$('#cv');c.addEventListener('pointerdown',onDown);c.addEventListener('pointermove',onMove);c.addEventListener('pointerup',onUp);c.addEventListener('pointercancel',onUp);c.addEventListener('wheel',onWheel,{passive:false});
   c.addEventListener('dblclick',()=>{if(draft)finishPipe()});c.addEventListener('contextmenu',e=>{e.preventDefault();if(draft)finishPipe()});
+  $('#btnBack').innerHTML=IC('back',20);$('#btnUndo').innerHTML=IC('undo',18);$('#btnRedo').innerHTML=IC('redo',18);$('#btnPdf').innerHTML=IC('pdf',16)+' PDF';$('#btnFit').innerHTML=IC('fit',16);
   await dbOpen();renderHome();
   if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 })();
