@@ -573,6 +573,35 @@ function constrain(a,p,free,prev,net){
   return{x:a.x+L*Math.cos(ang),y:a.y+L*Math.sin(ang)};
 }
 function collin(c,b,t){const vx=b.x-c.x,vy=b.y-c.y,l=Math.hypot(vx,vy);if(!l)return false;return Math.abs((vx*t.x+vy*t.y)/l)>.98}
+const RAD=Math.PI/180;
+function angD(a,b){let d=Math.abs(a-b)%(2*Math.PI);return d>Math.PI?2*Math.PI-d:d}
+function dirsFrom(net,prev,a){const m=angleModes[net];if(m===0)return null;const o=[];
+  if(m==='com'){if(prev&&dist(prev,a)>1e-3){const b=Math.atan2(a.y-prev.y,a.x-prev.x);[0,15,30,45,67.5,90].forEach(c=>{o.push(b+c*RAD);if(c)o.push(b-c*RAD)})}else for(let i=0;i<24;i++)o.push(i*15*RAD)}
+  else for(let i=0;i<360/m;i++)o.push(i*m*RAD);return o}
+function dirsAfter(net,d1){const m=angleModes[net],o=[];if(m==='com'){[15,30,45,67.5,90].forEach(c=>{o.push(d1+c*RAD,d1-c*RAD)})}else for(let i=0;i<360/m;i++)o.push(i*m*RAD);return o}
+function routeTo(a,b,prev,net,tdir){
+  const A=dirsFrom(net,prev,a);if(!A)return [];
+  const dx=b.x-a.x,dy=b.y-a.y;if(Math.hypot(dx,dy)<1e-6)return [];
+  const ang=Math.atan2(dy,dx);if(A.some(d=>angD(d,ang)<.6*RAD))return [];
+  let best=null;
+  for(const d1 of A){const u1x=Math.cos(d1),u1y=Math.sin(d1);
+    for(const d2 of dirsAfter(net,d1)){const u2x=Math.cos(d2),u2y=Math.sin(d2),det=u1x*u2y-u1y*u2x;if(Math.abs(det)<1e-6)continue;
+      const t=(dx*u2y-dy*u2x)/det,sv=(u1x*dy-u1y*dx)/det;if(t<.02||sv<.02)continue;
+      const c={x:a.x+t*u1x,y:a.y+t*u1y};if(tdir&&collin(c,b,tdir))continue;
+      const len=t+sv+(angD(d1,d2)>80*RAD?.001:0);if(!best||len<best.len)best={c,len}}}
+  return best?[best.c]:[];
+}
+function rayHit(a,ang,pp){const ux=Math.cos(ang),uy=Math.sin(ang);let best=null;
+  for(let i=1;i<pp.pts.length;i++){const p0=pp.pts[i-1],p1=pp.pts[i],vx=p1.x-p0.x,vy=p1.y-p0.y,det=ux*(-vy)-uy*(-vx);if(Math.abs(det)<1e-9)continue;
+    const wx=p0.x-a.x,wy=p0.y-a.y,t=(wx*(-vy)-wy*(-vx))/det,v=(ux*wy-uy*wx)/det;
+    if(t>1e-3&&v>=-1e-6&&v<=1+1e-6&&(!best||t<best.t))best={t,pt:{x:a.x+ux*t,y:a.y+uy*t}}}
+  return best}
+function endRoute(last,prev,net,s,p,free){
+  if(free||angleModes[net]===0)return{pts:[s.pt],pt:s.pt};
+  if(s.pipe){const q=constrain(last,p,false,prev,net),an=Math.atan2(q.y-last.y,q.x-last.x),h=rayHit(last,an,s.pp);
+    if(h&&dist(h.pt,p)<30/view.k)return{pts:[h.pt],pt:h.pt}}
+  const c=routeTo(last,s.pt,prev,net,tdirOf(s));return{pts:c.concat([s.pt]),pt:s.pt};
+}
 function cornerTo(a,b,prev,net,tdir){
   const mode=angleModes[net||curNet];
   if(Math.abs(a.x-b.x)<1e-3||Math.abs(a.y-b.y)<1e-3)return [];
@@ -597,8 +626,7 @@ function pipeClick(p,e){
   const last=draft.pts[draft.pts.length-1];
   const s=findSnap(p,draft.net,{exclude:draft.from&&draft.from.item?draft.from:null,noOutlet:fromOutlet()});
   if(s&&(s.port||s.pipe)&&!(s.pipe&&draft.pts.length<2&&draft.from&&draft.from.pipe===s.pipe.pipe)){
-    cornerTo(last,s.pt,draft.pts[draft.pts.length-2],draft.net,tdirOf(s)).forEach(c=>draft.pts.push(c));
-    draft.pts.push({x:s.pt.x,y:s.pt.y});
+    endRoute(last,draft.pts[draft.pts.length-2],draft.net,s,p,e.shiftKey).pts.forEach(c=>draft.pts.push({x:c.x,y:c.y}));
     draft.to=s.port||s.pipe;
     if(!draft.dia&&s.port&&!s.pd.multi)draft.dia=s.pd.dia;
     finishPipe();return;
@@ -675,7 +703,7 @@ function onMove(e){
   }
   if(tool==='pipe'){
     if(draft){const last=draft.pts[draft.pts.length-1];const s=findSnap(p,draft.net,{exclude:draft.from&&draft.from.item?draft.from:null,noOutlet:fromOutlet()});snapI=s;
-      const prev=draft.pts[draft.pts.length-2];if(s&&(s.port||s.pipe))draft.preview=cornerTo(last,s.pt,prev,draft.net,tdirOf(s)).concat([s.pt]);else draft.preview=[constrain(last,p,e.shiftKey,prev,draft.net)];}
+      const prev=draft.pts[draft.pts.length-2];if(s&&(s.port||s.pipe)){const r=endRoute(last,prev,draft.net,s,p,e.shiftKey);draft.preview=r.pts;snapI={...s,pt:r.pt}}else draft.preview=[constrain(last,p,e.shiftKey,prev,draft.net)];}
     else snapI=findSnap(p,null);
     renderWorld();return;
   }
