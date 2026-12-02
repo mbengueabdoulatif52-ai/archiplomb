@@ -149,9 +149,9 @@ const STROKE='#33393f';
 
 /* ---------- Bibliothèque d'appareils (dimensions en mètres) ---------- */
 const S=(d,extra='')=>`<path d="${d}" fill="none" stroke="${STROKE}" stroke-width="1.3" ${extra}/>`;
-const RR=(x,y,w,h,r=0,extra='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="#fff" stroke="${STROKE}" stroke-width="1.3" ${extra}/>`;
+const RR=(x,y,w,h,r=0,extra='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="#fff" fill-opacity=".8" stroke="${STROKE}" stroke-width="1.3" ${extra}/>`;
 const RN=(x,y,w,h,r=0,extra='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="none" stroke="${STROKE}" stroke-width="1" ${extra}/>`;
-const CC=(cx,cy,r,extra='')=>`<circle cx="${cx}" cy="${cy}" r="${r}" fill="#fff" stroke="${STROKE}" stroke-width="1.3" ${extra}/>`;
+const CC=(cx,cy,r,extra='')=>`<circle cx="${cx}" cy="${cy}" r="${r}" fill="#fff" fill-opacity=".8" stroke="${STROKE}" stroke-width="1.3" ${extra}/>`;
 const CN=(cx,cy,r,extra='')=>`<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${STROKE}" stroke-width="1" ${extra}/>`;
 const EE=(cx,cy,rx,ry,extra='')=>`<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="none" stroke="${STROKE}" stroke-width="1" ${extra}/>`;
 const LN=(x1,y1,x2,y2,w=1)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${STROKE}" stroke-width="${w}"/>`;
@@ -159,7 +159,7 @@ const P=(id,net,x,y,dia,o={})=>Object.assign({id,net,x,y,dia},o);
 
 const DEFS={
  wc:{name:'WC',cat:'Sanitaires',w:.38,h:.68,
-   draw:()=>RR(-.19,-.34,.38,.14,.02)+`<path d="M-.17 -.2 L-.17 -.05 Q-.17 .34 0 .34 Q.17 .34 .17 -.05 L.17 -.2 Z" fill="#fff" stroke="${STROKE}" stroke-width="1.3"/>`+EE(0,.07,.1,.17),
+   draw:()=>RR(-.19,-.34,.38,.14,.02)+`<path d="M-.17 -.2 L-.17 -.05 Q-.17 .34 0 .34 Q.17 .34 .17 -.05 L.17 -.2 Z" fill="#fff" fill-opacity=".8" stroke="${STROKE}" stroke-width="1.3"/>`+EE(0,.07,.1,.17),
    ports:[P('ef','EF',-.13,-.34,16),P('ev','EV',0,-.13,100)],
    acc:{ef:"Robinet d'arrêt WC",ev:'Pipe WC'}},
  lavabo:{siphon:true,name:'Lavabo',cat:'Sanitaires',w:.6,h:.45,
@@ -179,7 +179,7 @@ const DEFS={
    ports:[P('ef','EF',-.85,-.1,16),P('ec','EC',-.85,.1,16),P('ev','EV',-.65,0,40)],
    acc:{ef:"Robinet d'arrêt",ec:"Robinet d'arrêt",ev:'Vidage baignoire'}},
  bidet:{siphon:true,name:'Bidet',cat:'Sanitaires',w:.38,h:.55,
-   draw:()=>`<path d="M-.17 -.27 L-.17 0 Q-.17 .28 0 .28 Q.17 .28 .17 0 L.17 -.27 Z" fill="#fff" stroke="${STROKE}" stroke-width="1.3"/>`+EE(0,.02,.1,.15)+CN(0,-.17,.02),
+   draw:()=>`<path d="M-.17 -.27 L-.17 0 Q-.17 .28 0 .28 Q.17 .28 .17 0 L.17 -.27 Z" fill="#fff" fill-opacity=".8" stroke="${STROKE}" stroke-width="1.3"/>`+EE(0,.02,.1,.15)+CN(0,-.17,.02),
    ports:[P('ef','EF',-.08,-.27,16),P('ec','EC',.08,-.27,16),P('ev','EV',0,-.05,32)],
    acc:{ef:"Robinet d'arrêt",ec:"Robinet d'arrêt",ev:'Siphon bidet'}},
  evier:{siphon:true,name:'Évier 2 bacs',cat:'Cuisine & buanderie',w:1.2,h:.6,
@@ -347,6 +347,12 @@ function labelsSVG(pipes,items,fs){
         return;
       }
     }
+    if(!segs.length)return;
+    const g=segs[0],m={x:(g.a.x+g.b.x)/2,y:(g.a.y+g.b.y)/2};
+    for(const rr of [2.6,3.8,5.2])for(let q=0;q<8;q++){const an=q*Math.PI/4+Math.PI/8,cx=m.x+Math.cos(an)*h*rr,cy=m.y+Math.sin(an)*h*rr,r={x0:cx-w/2,y0:cy-h/2,x1:cx+w/2,y1:cy+h/2};
+      if(hit(r))continue;placed.push(r);
+      out+=`<g pointer-events="none"><line x1="${m.x}" y1="${m.y}" x2="${cx}" y2="${cy}" stroke="${n.color}" stroke-width=".8"/><circle cx="${m.x}" cy="${m.y}" r="${fs*.18}" fill="${n.color}"/><rect x="${cx-w/2}" y="${cy-h/2}" width="${w}" height="${h}" rx="${fs*.3}" fill="#fff" stroke="${n.color}" stroke-width=".7"/><text x="${cx}" y="${cy+fs*.36}" font-size="${fs}" text-anchor="middle" fill="${n.dk}" font-family="Arial">${esc(t)}</text></g>`;
+      return}
   });
   return out;
 }
@@ -367,10 +373,40 @@ function comName(d){const m=COMA.find(a=>Math.abs(a[0]-d)<=3);return m?m[1]:null
 function isCom(d){return d<3||!!comName(d)}
 function deflAt(u,v,w){const a1=Math.atan2(v.y-u.y,v.x-u.x),a2=Math.atan2(w.y-v.y,w.x-v.x);let d=(a2-a1)*180/Math.PI;while(d>180)d-=360;while(d<=-180)d+=360;return d}
 function nonStd(pp){const a=[];if(pp.net!=='EV')return a;for(let i=1;i<pp.pts.length-1;i++){const d=Math.abs(deflAt(pp.pts[i-1],pp.pts[i],pp.pts[i+1]));if(!isCom(d))a.push(pp.pts[i])}return a}
+function fromOutlet(){if(!draft||draft.net!=='EV'||!draft.from||!draft.from.item)return false;const r=portRef(draft.from);return !!(r&&!r.p.multi)}
+function portInfo(ref){if(!ref||!ref.item)return null;const r=portRef(ref);return r?r.p:null}
+function flowDir(pp){
+  if(pp.net!=='EV')return{d:1,fixed:true};
+  const f=portInfo(pp.from),t=portInfo(pp.to),up=p=>p&&!p.multi,dn=p=>p&&p.multi;
+  if(up(f))return{d:1,fixed:true};if(up(t))return{d:-1,fixed:true};
+  if(pp.to&&pp.to.pipe&&!(pp.from&&pp.from.pipe))return{d:1,fixed:true};
+  if(pp.from&&pp.from.pipe&&!(pp.to&&pp.to.pipe)&&!dn(t))return{d:-1,fixed:true};
+  if(dn(t)&&!dn(f))return{d:1,fixed:true};if(dn(f)&&!dn(t))return{d:-1,fixed:true};
+  return{d:pp.rev?-1:1,fixed:false};
+}
+function flowPts(pp){return flowDir(pp).d>0?pp.pts:pp.pts.slice().reverse()}
+function arrowsSVG(pipes,sz){let o='';pipes.forEach(pp=>{if(pp.net!=='EV')return;const fp=flowPts(pp);
+  for(let i=1;i<fp.length;i++){const a=fp[i-1],b=fp[i],l=dist(a,b);if(l<sz*7)continue;const ux=(b.x-a.x)/l,uy=(b.y-a.y)/l,nx=-uy,ny=ux;
+    const cnt=l>sz*40?2:1;for(let j=1;j<=cnt;j++){const t=j/(cnt+1),mx=a.x+(b.x-a.x)*t,my=a.y+(b.y-a.y)*t;
+      o+=`<path d="M${mx+ux*sz} ${my+uy*sz} L${mx-ux*sz*.7+nx*sz*.75} ${my-uy*sz*.7+ny*sz*.75} L${mx-ux*sz*.7-nx*sz*.75} ${my-uy*sz*.7-ny*sz*.75} Z" fill="${NETS.EV.dk}" stroke="#fff" stroke-width="1" pointer-events="none"/>`}}});return o}
+function junctionAngle(pp,tg){const fp=flowPts(pp),n=fp.length,jp=fp[n-1],q=fp[n-2],tf=flowPts(tg),ns=nearestOnPipe(jp,{pts:tf});if(!ns)return 0;const a=tf[ns.i-1],b=tf[ns.i];
+  const bx=jp.x-q.x,by=jp.y-q.y,tx=b.x-a.x,ty=b.y-a.y;return Math.acos(Math.max(-1,Math.min(1,(bx*tx+by*ty)/(Math.hypot(bx,by)*Math.hypot(tx,ty)||1))))*180/Math.PI}
+function issues(lid){const out=[];
+  pipesL(lid).forEach(pp=>{if(pp.net!=='EV')return;const n=pp.pts.length;
+    const f=portInfo(pp.from),t=portInfo(pp.to);
+    if(f&&t&&!f.multi&&!t.multi)out.push({pt:pp.pts[n-1],msg:'Évacuation raccordée à la sortie d’un autre appareil : la raccorder à un collecteur, une chute ou un regard',pipe:pp.id});
+    ['from','to'].forEach(k=>{const p=portInfo(pp[k]);if(p&&!p.multi&&pp.dia<p.dia)out.push({pt:k==='to'?pp.pts[n-1]:pp.pts[0],msg:`Tuyau Ø${pp.dia} sur une sortie Ø${p.dia}`,pipe:pp.id})});
+    ['from','to'].forEach(k=>{const r=pp[k];if(!(r&&r.pipe))return;const tg=PJ.pipes.find(q=>q.id===r.pipe);if(!tg)return;const jp=k==='to'?pp.pts[n-1]:pp.pts[0];
+      if(tg.dia<pp.dia)out.push({pt:jp,msg:`Un Ø${pp.dia} se jette dans un Ø${tg.dia} : le collecteur doit être au moins en Ø${pp.dia}`,pipe:tg.id});
+      const fp=flowPts(pp);if(dist(fp[fp.length-1],jp)>1e-3)out.push({pt:jp,msg:'Sens d’écoulement à vérifier : ce tuyau part du collecteur',pipe:pp.id});
+      else if(junctionAngle(pp,tg)>100)out.push({pt:jp,msg:'Branchement à contre-courant : l’arrivée doit suivre le sens d’écoulement du collecteur',pipe:pp.id});
+    });
+  });
+  return out}
 function pipeSVG(pp,o={}){
   const n=NETS[pp.net],pts=pp.pts.map(p=>p.x+','+p.y).join(' ');
   let s='';
-  if(o.interactive)s+=`<polyline points="${pts}" fill="none" stroke="transparent" stroke-width="12" data-pipe="${pp.id}" style="cursor:pointer"/>`;
+  if(o.interactive)s+=`<polyline points="${pts}" fill="none" stroke="transparent" stroke-width="9" data-pipe="${pp.id}" style="cursor:pointer"/>`;
   if(o.selected)s+=`<polyline points="${pts}" fill="none" stroke="#E8761A" stroke-opacity=".35" stroke-width="${n.w+7}" stroke-linejoin="round" pointer-events="none"/>`;
   s+=`<polyline points="${pts}" fill="none" stroke="#fff" stroke-width="${(o.print?n.w*.8:n.w)+3}" stroke-linejoin="round" stroke-linecap="round" pointer-events="none"/>`;
   s+=`<polyline points="${pts}" fill="none" stroke="${n.color}" stroke-width="${o.print?n.w*.8:n.w}" stroke-dasharray="${n.dash}" stroke-linejoin="round" stroke-linecap="round" pointer-events="none"/>`;
@@ -382,7 +418,7 @@ function portsSVG(it,o={}){
     const r=(o.print?2.2:(p.multi?5:4.5))/k;
     if(o.print){ if(!DEFS[it.type].riser&&!p.multi) s+=`<circle cx="${w.x}" cy="${w.y}" r="${r}" fill="${n.color}" stroke="none"/>`; return;}
     const free=c===0;
-    s+=`<circle cx="${w.x}" cy="${w.y}" r="${r}" fill="${free?'#fff3e8':n.fill}" stroke="${free?'#E8761A':n.color}" stroke-width="${free?2.2:2}" data-port="${it.id}|${p.id}"/>`;
+    s+=`<circle cx="${w.x}" cy="${w.y}" r="${r}" fill="${free?'#fff':n.color}" stroke="${n.color}" stroke-width="${free?2.4:2}" data-port="${it.id}|${p.id}"/>`;
   });
   return s;
 }
@@ -399,29 +435,32 @@ function renderWorld(){
   if(L.plan&&L.plan.src){const p=L.plan;s+=`<image href="${p.src}" x="${p.ox||0}" y="${p.oy||0}" width="${p.w/p.ppm}" height="${p.h/p.ppm}" opacity="${p.op??.6}" preserveAspectRatio="none" style="pointer-events:none"/>`}
   if(showUnder){const i=PJ.levels.findIndex(l=>l.id===LV);if(i>0){const u=PJ.levels[i-1].id;s+=`<g opacity=".22" pointer-events="none">${pipesL(u).map(pp=>pipeSVG(pp)).join('')}${itemsL(u).map(it=>itemSVG(it)).join('')}</g>`}}
   const pipes=pipesL(LV),items=itemsL(LV);
-  pipes.forEach(pp=>{s+=pipeSVG(pp,{interactive:tool==='select',selected:sel&&sel.kind==='pipe'&&sel.id===pp.id})});
   const ovl=overlaps(LV);
   items.forEach(it=>{const isS=sel&&sel.kind==='item'&&sel.id===it.id;s+=itemSVG(it,{attr:`data-item="${it.id}" style="cursor:${tool==='select'?'move':'default'}"`});
     if(ovl.includes(it.id)){const b=footAABB(it,.03);s+=`<rect x="${b.x0}" y="${b.y0}" width="${b.x1-b.x0}" height="${b.y1-b.y0}" fill="#E24B4A" fill-opacity=".08" stroke="#E24B4A" stroke-width="1.6" stroke-dasharray="4 3" pointer-events="none"/>`}
     if(isS){const b=bboxItem(it);s+=`<rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" fill="none" stroke="#E8761A" stroke-width="1.4" stroke-dasharray="5 3" pointer-events="none"/>`}});
+  pipes.forEach(pp=>{s+=pipeSVG(pp,{interactive:tool==='select',selected:sel&&sel.kind==='pipe'&&sel.id===pp.id})});
+  s+=arrowsSVG(pipes,5.5/k);
   if(PJ.info.siph!==false)s+=siphSVG(items,6.5/k);
   if(showLabels)s+=labelsSVG(pipes,items,10.5/k);
   items.forEach(it=>s+=itemLabel(it,Math.max(11/k,.06)));
   items.forEach(it=>s+=portsSVG(it));
   pipes.forEach(pp=>nonStd(pp).forEach(v=>s+=`<circle cx="${v.x}" cy="${v.y}" r="${6/k}" fill="none" stroke="#E8761A" stroke-width="2.2" pointer-events="none"/>`));
+  const iss=issues(LV);iss.forEach(x=>s+=`<g pointer-events="none"><circle cx="${x.pt.x}" cy="${x.pt.y}" r="${9/k}" fill="#E24B4A" stroke="#fff" stroke-width="2"/><text x="${x.pt.x}" y="${x.pt.y+4.5/k}" font-size="${13/k}" text-anchor="middle" fill="#fff" font-family="Arial" font-weight="bold">!</text></g>`);
   if(sel&&sel.kind==='pipe'&&tool==='select'){const pp=PJ.pipes.find(q=>q.id===sel.id);if(pp)pp.pts.forEach((p,i)=>{const att=(i===0&&pp.from)||(i===pp.pts.length-1&&pp.to);if(!att)s+=`<rect x="${p.x-4/k}" y="${p.y-4/k}" width="${8/k}" height="${8/k}" fill="#fff" stroke="#E8761A" stroke-width="1.6" data-vtx="${i}" style="cursor:grab"/>`})}
   if(draft){const n=NETS[draft.net];const pts=draft.pts.concat(draft.preview?draft.preview:[]);s+=`<polyline points="${pts.map(p=>p.x+','+p.y).join(' ')}" fill="none" stroke="${n.color}" stroke-width="${n.w}" stroke-dasharray="${n.dash}" stroke-linejoin="round" opacity=".85" pointer-events="none"/>`;
     if(draft.preview&&draft.preview.length){const a=draft.pts[draft.pts.length-1],b=draft.preview[draft.preview.length-1];const l=dist(a,b);let t=fmt(l)+' m';
       const fp=draft.preview[0];if(draft.net==='EV'&&draft.pts.length>=2&&dist(a,fp)>1e-3){const d=Math.abs(deflAt(draft.pts[draft.pts.length-2],a,fp));if(d>=3)t+=' · '+(comName(d)||'angle non standard '+Math.round(d)+'°')}
       s+=`<text x="${b.x+10/k}" y="${b.y-10/k}" font-size="${12/k}" fill="${n.dk}" font-family="Arial" stroke="#fff" stroke-width="3" paint-order="stroke">${esc(t)}</text>`}}
   if(tool==='pipe'&&snapI&&(snapI.port||snapI.pipe)){s+=`<circle cx="${snapI.pt.x}" cy="${snapI.pt.y}" r="${9/k}" fill="none" stroke="#E8761A" stroke-width="2" pointer-events="none"/>`}
-  if(tool==='place'&&placeType){const g=Object.assign({type:placeType,x:mouse.x,y:mouse.y,rot:ghost.rot,mir:ghost.mir,n:4,net:curNet==='EC'?'EC':'EF'},MODELS[placeType]&&getDefaults()[placeType]||{});s+=`<g opacity=".55" pointer-events="none">${itemSVG(g)}</g>`}
+  if(tool==='place'&&placeType){const g=Object.assign({type:placeType,x:mouse.x,y:mouse.y,rot:ghost.rot,mir:ghost.mir,n:4,net:curNet==='EC'?'EC':'EF'},MODELS[placeType]&&getDefaults()[placeType]||{});s+=`<g opacity=".55" pointer-events="none">${itemSVG(g)}</g>`;portsOf(g).forEach(q=>{const w=pw(g,q),n=NETS[q.net];s+=`<circle cx="${w.x}" cy="${w.y}" r="${4.5/k}" fill="#fff" stroke="${n.color}" stroke-width="2.4" pointer-events="none"/>`})}
   if(calib){calib.pts.forEach(p=>s+=`<circle cx="${p.x}" cy="${p.y}" r="${5/k}" fill="#E8761A"/>`);const b=calib.pts.length===1?[calib.pts[0],mouse]:calib.pts;if(b.length===2)s+=`<line x1="${b[0].x}" y1="${b[0].y}" x2="${b[1].x}" y2="${b[1].y}" stroke="#E8761A" stroke-width="2" stroke-dasharray="6 3"/>`}
   s+='</g>';
   $('#cv').innerHTML=s;
   $('#st_zoom').textContent=Math.round(k)+' px/m';
   const free=freePorts();let ft=free.length?`${free.length} point${free.length>1?'s':''} non raccordé${free.length>1?'s':''}`:'';
-  if(ovl.length)ft+=(ft?' · ':'')+`${ovl.length} appareils se chevauchent`;$('#st_free').textContent=ft;
+  if(ovl.length)ft+=(ft?' · ':'')+`${ovl.length} appareils se chevauchent`;
+  if(iss.length)ft+=(ft?' · ':'')+`${iss.length} erreur${iss.length>1?'s':''} d’évacuation`;$('#st_free').textContent=ft;
   const ban=$('#banner');
   if(step!=='projet'&&step!=='metre'&&L.plan&&!L.plan.cal){ban.textContent='Plan non étalonné — passez par l’étape Échelle pour des longueurs justes';ban.classList.remove('hide')}else ban.classList.add('hide');
 }
@@ -437,7 +476,9 @@ function hintFor(){
   if(tool==='pipe')return draft?`Cliquez pour ajouter un coude · cliquez un point de raccordement pour finir · <span class="kbd">Entrée</span>/double-clic fin libre · <span class="kbd">⌫</span> annuler le dernier point · <span class="kbd">Maj</span> angle libre`:`Cliquez un point de raccordement d’appareil pour démarrer (le réseau est choisi automatiquement)`;
   return `Glissez pour déplacer · <span class="kbd">R</span> pivoter · <span class="kbd">M</span> miroir · <span class="kbd">Suppr</span> effacer · molette = zoom · glisser le fond = déplacer la vue`;
 }
-function setTool(t,pt){tool=t;placeType=pt||null;if(t!=='pipe')draft=null;if(t!=='place')ghost={rot:0,mir:false};renderLeft();renderWorld();setHint(hintFor())}
+let ghostMem={};try{ghostMem=JSON.parse(localStorage.getItem('ap_orient')||'{}')}catch(e){}
+function memGhost(){if(!placeType)return;ghostMem[placeType]={rot:ghost.rot,mir:ghost.mir};try{localStorage.setItem('ap_orient',JSON.stringify(ghostMem))}catch(e){}}
+function setTool(t,pt){tool=t;placeType=pt||null;if(t!=='pipe')draft=null;ghost=t==='place'&&ghostMem[pt]?{...ghostMem[pt]}:{rot:0,mir:false};renderLeft();renderWorld();setHint(hintFor())}
 
 function findSnap(p,net,o={}){
   const k=view.k,tp=16/k,tl=10/k;let best=null;
@@ -445,6 +486,7 @@ function findSnap(p,net,o={}){
     if(net&&q.net!==net)return;
     if(o.exclude&&o.exclude.item===it.id&&o.exclude.port===q.id)return;
     if(!q.multi&&conns(it.id,q.id)>0)return;
+    if(o.noOutlet&&q.net==='EV'&&!q.multi)return;
     const w=pw(it,q),d=dist(w,p);if(d<tp&&(!best||d<best.d))best={d,pt:w,port:{item:it.id,port:q.id},pd:q}}));
   if(best)return best;
   const nn=net||curNet;
@@ -486,7 +528,7 @@ function pipeClick(p,e){
     draft={net,pts:[{x:pt.x,y:pt.y}],from,dia,preview:null};setHint(hintFor());renderWorld();return;
   }
   const last=draft.pts[draft.pts.length-1];
-  const s=findSnap(p,draft.net,{exclude:draft.from&&draft.from.item?draft.from:null});
+  const s=findSnap(p,draft.net,{exclude:draft.from&&draft.from.item?draft.from:null,noOutlet:fromOutlet()});
   if(s&&(s.port||s.pipe)&&!(s.pipe&&draft.pts.length<2&&draft.from&&draft.from.pipe===s.pipe.pipe)){
     cornerTo(last,s.pt,draft.pts[draft.pts.length-2],draft.net,tdirOf(s)).forEach(c=>draft.pts.push(c));
     draft.pts.push({x:s.pt.x,y:s.pt.y});
@@ -507,7 +549,7 @@ function finishPipe(){
     if(pp.net==='EV')pp.slope=pp.dia>=90?1.5:2;
     PJ.pipes.push(pp);save();
   }
-  draft=null;snapI=null;setHint(hintFor());renderWorld();
+  draft=null;snapI=null;setHint(hintFor());renderWorld();if(!sel)renderProps();
 }
 
 function placeItem(p){
@@ -556,7 +598,7 @@ function onMove(e){
     if(drag.type==='plan'){const L=levelOf(LV);L.plan.ox=drag.ox+(p.x-drag.sx);L.plan.oy=drag.oy+(p.y-drag.sy);renderWorld();return}
   }
   if(tool==='pipe'){
-    if(draft){const last=draft.pts[draft.pts.length-1];const s=findSnap(p,draft.net,{exclude:draft.from&&draft.from.item?draft.from:null});snapI=s;
+    if(draft){const last=draft.pts[draft.pts.length-1];const s=findSnap(p,draft.net,{exclude:draft.from&&draft.from.item?draft.from:null,noOutlet:fromOutlet()});snapI=s;
       const prev=draft.pts[draft.pts.length-2];if(s&&(s.port||s.pipe))draft.preview=cornerTo(last,s.pt,prev,draft.net,tdirOf(s)).concat([s.pt]);else draft.preview=[constrain(last,p,e.shiftKey,prev,draft.net)];}
     else snapI=findSnap(p,null);
     renderWorld();return;
@@ -597,8 +639,8 @@ function delSel(){
   else{PJ.pipes=PJ.pipes.filter(p=>p.id!==sel.id);PJ.pipes.forEach(pp=>{['from','to'].forEach(k=>{if(pp[k]&&pp[k].pipe===sel.id)pp[k]=null})})}
   sel=null;save();renderProps();renderWorld();
 }
-function rotSel(d=90){if(tool==='place'){ghost.rot=(ghost.rot+d)%360;renderWorld();return}const it=selItem();if(!it)return;pushUndo();it.rot=((it.rot||0)+d)%360;syncPipes();save();renderWorld();renderProps()}
-function mirSel(){if(tool==='place'){ghost.mir=!ghost.mir;renderWorld();return}const it=selItem();if(!it)return;pushUndo();it.mir=!it.mir;syncPipes();save();renderWorld();renderProps()}
+function rotSel(d=90){if(tool==='place'){ghost.rot=((ghost.rot+d)%360+360)%360;memGhost();renderWorld();return}const it=selItem();if(!it)return;pushUndo();it.rot=((it.rot||0)+d)%360;syncPipes();save();renderWorld();renderProps()}
+function mirSel(){if(tool==='place'){ghost.mir=!ghost.mir;memGhost();renderWorld();return}const it=selItem();if(!it)return;pushUndo();it.mir=!it.mir;syncPipes();save();renderWorld();renderProps()}
 function selItem(){return sel&&sel.kind==='item'?PJ.items.find(i=>i.id===sel.id):null}
 function selPipe(){return sel&&sel.kind==='pipe'?PJ.pipes.find(i=>i.id===sel.id):null}
 function cycleFree(){const f=freePorts();if(!f.length)return;cycleFree.i=((cycleFree.i||0)+1)%f.length;const w=pw(f[cycleFree.i].it,f[cycleFree.i].p);const r=cv().getBoundingClientRect();view.k=Math.max(view.k,120);view.tx=r.width/2-w.x*view.k;view.ty=r.height/2-w.y*view.k;sel={kind:'item',id:f[cycleFree.i].it.id};renderProps();renderWorld()}
@@ -737,7 +779,7 @@ function renderProps(){
       h+=`<p class="hint">La ${it.type==='chute'?'chute':'colonne'} apparaît sur chaque niveau coché : placez-la au même endroit et raccordez-y les tuyaux du niveau.</p>`;
     }
     h+=`<h3>Points de raccordement</h3><table>`+portsOf(it).map(p=>{const c=conns(it.id,p.id),n=NETS[p.net],list=DIA[p.net];
-      return `<tr><td><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${c?n.color:'#fff3e8'};border:2px solid ${c?n.color:'#E8761A'};vertical-align:-1px"></span> ${p.role||n.name}</td><td style="width:84px"><select style="padding:3px 4px" onchange="setDia('${p.id}',+this.value)">${list.map(v=>`<option ${v==p.dia?'selected':''}>${v}</option>`).join('')}</select></td></tr>`}).join('')+`</table>`;
+      return `<tr><td><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${c?n.color:'#fff'};border:2px solid ${n.color};vertical-align:-1px"></span> ${p.role||n.name}</td><td style="width:84px"><select style="padding:3px 4px" onchange="setDia('${p.id}',+this.value)">${list.map(v=>`<option ${v==p.dia?'selected':''}>${v}</option>`).join('')}</select></td></tr>`}).join('')+`</table>`;
     const free=portsOf(it).filter(p=>!conns(it.id,p.id)&&!p.multi).length;
     if(free)h+=`<p class="hint" style="color:#a2520d">${free} point${free>1?'s':''} à raccorder.</p>`;
     h+=`<button class="dng" style="margin-top:14px;width:100%" onclick="delSel()">Supprimer <span class="kbd">Suppr</span></button>`;
@@ -751,12 +793,14 @@ function renderProps(){
       <label>Diamètre (mm)</label><select onchange="setPipe('dia',+this.value)">${DIA[pp.net].map(v=>`<option ${v==pp.dia?'selected':''}>${v}</option>`).join('')}</select>
       <label>Réseau</label><select onchange="setPipe('net',this.value)" ${pp.from||pp.to?'disabled title="Détachez le tuyau pour changer de réseau"':''}>${Object.keys(NETS).map(n=>`<option value="${n}" ${n===pp.net?'selected':''}>${NETS[n].name}</option>`).join('')}</select>`;
     if(pp.net==='EV')h+=`<label>Pente (%)</label><select onchange="setPipe('slope',+this.value)">${[.5,1,1.5,2,2.5,3,4,5].map(v=>`<option value="${v}" ${v==(pp.slope??2)?'selected':''}>${String(v).replace('.',',')} %</option>`).join('')}</select>${(pp.slope??2)<1?'<p class="hint" style="color:#a2520d">Pente faible : 1 % minimum conseillé.</p>':''}`;
+    if(pp.net==='EV'){const fd=flowDir(pp);h+=`<label>Sens d’écoulement</label><div class="hint">${fd.fixed?'Déterminé par les raccordements (flèches sur le plan).':'Selon l’ordre du tracé.'}</div>${fd.fixed?'':`<button style="width:100%;margin-top:6px" onclick="setPipe('rev',!selPipe().rev)">Inverser le sens</button>`}`}
+    const myIss=issues(LV).filter(x=>x.pipe===pp.id);if(myIss.length)h+=myIss.map(x=>`<p style="margin:10px 0 0;color:#b42318;font-size:12.5px">⚠ ${esc(x.msg)}</p>`).join('');
     h+=`<p class="hint" style="margin-top:10px">Glissez les carrés orange pour modifier le tracé.</p><button class="dng" style="margin-top:8px;width:100%" onclick="delSel()">Supprimer <span class="kbd">Suppr</span></button>`;
     el.innerHTML=h;return;
   }
   const L=levelOf(LV),nI=itemsL(LV).length,nP=pipesL(LV).length;
   el.innerHTML=`<h3 style="margin-top:0">${esc(L.name)}</h3><table><tr><td>Appareils et ouvrages</td><td class="n">${nI}</td></tr><tr><td>Tuyaux</td><td class="n">${nP}</td></tr>${['EF','EC','EV'].map(n=>`<tr><td><span class="sw" style="border-color:${NETS[n].color};${n==='EV'?'border-top-style:dashed':''}"></span> ${NETS[n].name}</td><td class="n">${fmt(pipesL(LV).filter(p=>p.net===n).reduce((s,p)=>s+plen(p),0))} m</td></tr>`).join('')}</table>
-  <h3>Comment faire</h3><ol class="hint" style="padding-left:18px;margin:0"><li>Choisissez un appareil à gauche et cliquez sur le plan pour le poser.</li><li>Outil Tracer : cliquez un point de couleur d’un appareil, ajoutez les coudes, finissez sur la nourrice, la chute ou le regard.</li><li>Un point <span style="color:#E8761A;font-weight:600">orange</span> n’est pas encore raccordé.</li></ol>
+  <h3>Comment faire</h3><ol class="hint" style="padding-left:18px;margin:0"><li>Choisissez un appareil à gauche et cliquez sur le plan pour le poser.</li><li>Outil Tracer : cliquez un point de couleur d’un appareil, ajoutez les coudes, finissez sur la nourrice, la chute ou le regard.</li><li>Un point <b>creux</b> n’est pas encore raccordé, un point <b>plein</b> l’est. Les flèches grises montrent le sens d’écoulement.</li></ol>
   <h3>Raccourcis</h3><div class="hint"><span class="kbd">V</span> sélection · <span class="kbd">T</span> tracer · <span class="kbd">1</span><span class="kbd">2</span><span class="kbd">3</span> EF/EC/Évac · <span class="kbd">R</span> pivoter · <span class="kbd">M</span> miroir · <span class="kbd">F</span> tout voir · <span class="kbd">Ctrl+Z</span> annuler · <span class="kbd">Espace</span>+glisser déplacer la vue</div>`;
 }
 function setProp(k,v,re){const it=selItem();if(!it)return;pushUndo();
@@ -786,9 +830,7 @@ function metre(){
     elbows(pp).forEach(d=>{let n;if(pp.net==='EV')n=d>92?`Coude non standard ${Math.round(d)}°`:(comName(d)||`Coude non standard ${Math.round(d)}°`);else n=mat==='PER'?'Coude / cintrage':(d<60?'Coude 45°':'Coude 90°');addF(n,pp.net,pp.dia)});
     ['from','to'].forEach(k=>{const r=pp[k];if(!(r&&r.pipe))return;const t=PJ.pipes.find(q=>q.id===r.pipe);if(!t)return;
       if(pp.net!=='EV'){addF('Té',pp.net,Math.max(t.dia,pp.dia));return}
-      const n=pp.pts.length,jp=k==='to'?pp.pts[n-1]:pp.pts[0],q=k==='to'?pp.pts[n-2]:pp.pts[1];
-      const bx=jp.x-q.x,by=jp.y-q.y,ns=nearestOnPipe(jp,t);if(!ns)return;const a=t.pts[ns.i-1],b=t.pts[ns.i],tx=b.x-a.x,ty=b.y-a.y;
-      const ang=Math.acos(Math.max(-1,Math.min(1,(bx*tx+by*ty)/(Math.hypot(bx,by)*Math.hypot(tx,ty)||1))))*180/Math.PI;
+      const ang=junctionAngle(pp,t);
       const nm=ang<=55?'Culotte 45°':ang<=78?'Culotte 67°30':ang<=100?'Té 87°30':'Branchement à contre-courant (à revoir)';
       addF(nm,'EV',Math.max(t.dia,pp.dia))});
   });
@@ -837,6 +879,7 @@ function renderMetre(){
     <button onclick="exportCSV()">Exporter CSV (Excel)</button><button class="acc" onclick="printPDF()">Exporter PDF</button></div>
     ${fp?`<p style="margin:10px 0 0"><span class="badge">${fp} point${fp>1?'s':''} d’appareil non raccordé${fp>1?'s':''}</span> — vérifiez le tracé avant d’exporter.</p>`:''}
     ${(()=>{const f=metre().fit,n=Object.keys(f).filter(k=>/non standard|contre-courant/.test(k)).reduce((t,k)=>t+f[k],0);return n?`<p style="margin:8px 0 0"><span class="badge">${n} raccord${n>1?'s':''} d’évacuation hors commerce</span> — repérés par un cercle orange sur le plan.</p>`:''})()}
+    ${(()=>{const a=PJ.levels.flatMap(l=>issues(l.id).map(x=>l.name+' : '+x.msg));return a.length?`<div style="margin:8px 0 0;color:#b42318;font-size:13px"><b>${a.length} erreur${a.length>1?'s':''} d’évacuation</b><ul style="margin:4px 0 0;padding-left:18px">${a.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''})()}
     ${(()=>{const n=PJ.levels.reduce((t,l)=>t+overlaps(l.id).length,0);return n?`<p style="margin:8px 0 0"><span class="badge">${n} appareils se chevauchent</span> — contour rouge sur le plan.</p>`:''})()}
     ${unc.length?`<p style="margin:8px 0 0"><span class="badge">Plan non étalonné : ${esc(unc.join(', '))}</span> — les longueurs de ce niveau sont approximatives.</p>`:''}</div>
     <div class="card">${metreHTML()}</div>
@@ -874,8 +917,8 @@ function printPDF(){
     let svg=`<svg xmlns="${SVGNS}" width="${wmm}mm" height="${hmm}mm" viewBox="${b.x} ${b.y} ${b.w} ${b.h}" style="overflow:visible">`;
     if(l.plan){const p=l.plan;svg+=`<image href="${p.src}" x="${p.ox||0}" y="${p.oy||0}" width="${p.w/p.ppm}" height="${p.h/p.ppm}" opacity="${p.op??.6}" preserveAspectRatio="none"/>`}
     svg+=`<g style="--x:0">`;
-    pipesL(l.id).forEach(pp=>svg+=pipeSVG(pp,{print:true}));
     itemsL(l.id).forEach(it=>svg+=itemSVG(it));
+    pipesL(l.id).forEach(pp=>svg+=pipeSVG(pp,{print:true}));svg+=arrowsSVG(pipesL(l.id),1.4*s/1000);
     const fsP=2.3*s/1000;svg+=labelsSVG(pipesL(l.id),itemsL(l.id),fsP);if(PJ.info.siph!==false)svg+=siphSVG(itemsL(l.id),1.5*s/1000);
     itemsL(l.id).forEach(it=>svg+=itemLabel(it,2.6*s/1000));
     itemsL(l.id).forEach(it=>svg+=portsSVG(it,{print:true,k:kp}));
