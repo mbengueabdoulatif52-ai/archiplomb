@@ -222,15 +222,15 @@ const DEFS={
    acc:{ef:"Robinet d'arrêt WC",ev:'Pipe WC'}},
  lavabo:{siphon:true,name:'Lavabo',cat:'Sanitaires',w:.6,h:.45,
    draw:()=>RR(-.3,-.225,.6,.45,.08)+EE(0,.02,.2,.14)+CN(0,.03,.015)+LN(0,-.225,0,-.13,1.3),
-   ports:[P('ef','EF',-.08,-.225,16),P('ec','EC',.08,-.225,16),P('ev','EV',0,-.1,32)],
+   ports:[P('ec','EC',-.08,-.225,16),P('ef','EF',.08,-.225,16),P('ev','EV',0,-.1,32)],
    acc:{ef:"Robinet d'arrêt",ec:"Robinet d'arrêt",ev:'Siphon lavabo'}},
  vasque2:{siphon:true,name:'Double vasque',cat:'Sanitaires',w:1.2,h:.5,
    draw:()=>RR(-.6,-.25,1.2,.5,.05)+EE(-.3,.03,.2,.14)+EE(.3,.03,.2,.14)+CN(-.3,.04,.015)+CN(.3,.04,.015)+LN(-.3,-.25,-.3,-.14,1.3)+LN(.3,-.25,.3,-.14,1.3),
-   ports:[P('ef','EF',-.1,-.25,16),P('ec','EC',.1,-.25,16),P('ev','EV',0,-.12,40)],
+   ports:[P('ec','EC',-.1,-.25,16),P('ef','EF',.1,-.25,16),P('ev','EV',0,-.12,40)],
    acc:{ef:"Robinet d'arrêt (×2)",ec:"Robinet d'arrêt (×2)",ev:'Siphon double vasque'}},
  douche:{siphon:true,name:'Douche',cat:'Sanitaires',w:.9,h:.9,
    draw:it=>it.style==='ital'?RN(-.45,-.45,.9,.9,0,'stroke-dasharray="6 4"')+RN(-.05,-.05,.1,.1)+LN(-.05,-.05,.05,.05,.6)+LN(.05,-.05,-.05,.05,.6):RR(-.45,-.45,.9,.9,.02)+LN(-.45,-.45,.45,.45,.6)+LN(.45,-.45,-.45,.45,.6)+RN(-.05,-.05,.1,.1),
-   ports:[P('ef','EF',-.15,-.45,16),P('ec','EC',.15,-.45,16),P('ev','EV',0,0,40)],
+   ports:[P('ec','EC',-.15,-.45,16),P('ef','EF',.15,-.45,16),P('ev','EV',0,0,40)],
    acc:{ef:"Robinet d'arrêt",ec:"Robinet d'arrêt",ev:'Bonde de douche siphoïde'}},
  baignoire:{siphon:true,name:'Baignoire',cat:'Sanitaires',w:1.7,h:.75,
    draw:()=>RR(-.85,-.375,1.7,.75,.06)+RN(-.78,-.3,1.56,.6,.25)+CN(-.65,0,.025),
@@ -238,11 +238,11 @@ const DEFS={
    acc:{ef:"Robinet d'arrêt",ec:"Robinet d'arrêt",ev:'Vidage baignoire'}},
  bidet:{siphon:true,name:'Bidet',cat:'Sanitaires',w:.38,h:.55,
    draw:()=>`<path d="M-.17 -.27 L-.17 0 Q-.17 .28 0 .28 Q.17 .28 .17 0 L.17 -.27 Z" fill="#fff" fill-opacity=".8" stroke="${STROKE}" stroke-width="1.3"/>`+EE(0,.02,.1,.15)+CN(0,-.17,.02),
-   ports:[P('ef','EF',-.08,-.27,16),P('ec','EC',.08,-.27,16),P('ev','EV',0,-.05,32)],
+   ports:[P('ec','EC',-.08,-.27,16),P('ef','EF',.08,-.27,16),P('ev','EV',0,-.05,32)],
    acc:{ef:"Robinet d'arrêt",ec:"Robinet d'arrêt",ev:'Siphon bidet'}},
  evier:{siphon:true,name:'Évier 2 bacs',cat:'Cuisine & buanderie',w:1.2,h:.6,
    draw:()=>RR(-.6,-.3,1.2,.6,.03)+RN(-.55,-.24,.42,.48,.05)+RN(-.09,-.24,.3,.48,.05)+[-.18,-.09,0,.09,.18].map(y=>LN(.27,y,.55,y,.6)).join('')+CN(-.34,0,.02)+CN(.06,0,.02),
-   ports:[P('ef','EF',-.25,-.3,16),P('ec','EC',-.12,-.3,16),P('ev','EV',-.14,-.05,40)],
+   ports:[P('ec','EC',-.25,-.3,16),P('ef','EF',-.12,-.3,16),P('ev','EV',-.14,-.05,40)],
    acc:{ef:"Robinet d'arrêt",ec:"Robinet d'arrêt",ev:'Siphon évier'}},
  ll:{siphon:true,name:'Lave-linge',cat:'Cuisine & buanderie',w:.6,h:.6,
    draw:()=>RR(-.3,-.3,.6,.6,.03)+CN(0,.03,.2)+CN(0,.03,.15),
@@ -316,7 +316,10 @@ const CHD={30:.33,50:.38,80:.43,100:.45,150:.51,200:.56,300:.62};
 const defSize=it=>{const d=DEFS[it.type];return d.size?d.size(it):{w:d.w,h:d.h}};
 const sizeOf=it=>{const d=DEFS[it.type];if(d.size)return d.size(it);if(it.type==='chauffe'){const c=CHD[it.cap||100]||.45;return{w:c,h:c}}return it.w?{w:it.w,h:it.h}:{w:d.w,h:d.h}};
 const scaleOf=it=>{const a=defSize(it),b=sizeOf(it);return{sx:b.w/a.w,sy:b.h/a.h}};
-const portsOf=it=>{const d=DEFS[it.type];const ps=typeof d.ports==='function'?d.ports(it):d.ports;const sc=scaleOf(it);return ps.map(p=>Object.assign({},p,{x:p.x*sc.sx,y:p.y*sc.sy,dia:(it.dia&&it.dia[p.id])||p.dia}))};
+const CONVT=['lavabo','vasque2','douche','bidet','evier'];
+const portsOf=it=>{const d=DEFS[it.type];let ps=typeof d.ports==='function'?d.ports(it):d.ports;
+  if(it.oldConv&&CONVT.includes(it.type)){const f=ps.find(q=>q.id==='ef'),c=ps.find(q=>q.id==='ec');if(f&&c)ps=ps.map(q=>q.id==='ef'?{...q,x:c.x,y:c.y}:q.id==='ec'?{...q,x:f.x,y:f.y}:q)}
+  const sc=scaleOf(it);return ps.map(p=>Object.assign({},p,{x:p.x*sc.sx,y:p.y*sc.sy,dia:(it.dia&&it.dia[p.id])||p.dia}))};
 function getDefaults(){try{return JSON.parse(localStorage.getItem('ap_defaults')||'{}')}catch(e){return{}}}
 
 /* ---------- Stockage (IndexedDB) ---------- */
@@ -372,7 +375,7 @@ function itemSVG(it,opt={}){
   const sc=scaleOf(it);
   return `<g ${opt.attr||''} transform="translate(${it.x} ${it.y}) rotate(${it.rot||0}) scale(${(it.mir?-1:1)*sc.sx} ${sc.sy})">${d.draw(it)}</g>`;
 }
-function itemLabel(it,fsx){
+function itemLabel(it,fsx,placed){
   const d=DEFS[it.type],sz=sizeOf(it);let t='';
   if(it.type==='chauffe')t=`CE ${it.cap||100} L`;
   else if(LABELS[it.type])t=it.label||LABELS[it.type];
@@ -382,7 +385,8 @@ function itemLabel(it,fsx){
   const inside=['fosse','puisard','cuve'].includes(it.type);
   const big=it.type==='fosse'||it.type==='puisard'||it.type==='cuve';const fs=fsx?(big?fsx*1.4:fsx):(big?.2:.13);
   const fa=footAABB(it);const y=inside?it.y+fs*.35:fa.y0-fs*.45;
-  return `<text x="${it.x}" y="${y}" font-size="${fs}" fill="#1d2733" text-anchor="middle" font-family="Arial" style="vector-effect:none">${esc(t)}</text>`;
+  let ty=y;const ww=t.length*fs*.58;if(placed&&!inside){for(let n=0;n<8;n++){const r={x0:it.x-ww/2,x1:it.x+ww/2,y0:ty-fs,y1:ty+fs*.2};if(!placed.some(o=>r.x0<o.x1&&r.x1>o.x0&&r.y0<o.y1&&r.y1>o.y0)){placed.push(r);break}ty-=fs*1.2}}
+  return `<text x="${it.x}" y="${ty}" font-size="${fs}" fill="#1d2733" text-anchor="middle" font-family="Arial" style="vector-effect:none">${esc(t)}</text>`;
 }
 function pipeColor(pp){return NETS[pp.net]}
 function labelText(pp){const mat=pp.net==='EV'?'PVC':(PJ.info.mat||'PER');return `${mat} Ø${pp.dia}`+(pp.net==='EV'?` · ${String(pp.slope??2).replace('.',',')} %`:'')}
@@ -466,6 +470,23 @@ function issues(lid){const out=[];
     if(!up){const br=pipesL(lid).filter(q=>q!==pp&&q.net==='EV'&&((q.from&&q.from.pipe===pp.id)||(q.to&&q.to.pipe===pp.id)));
       if(br.length){const mn=Math.min(...br.map(q=>sAlong(fp,q.to&&q.to.pipe===pp.id?q.pts[q.pts.length-1]:q.pts[0])));if(mn>.1)out.push({pt:fp[0],msg:`Bout mort de ${Math.round(mn*100)} cm en amont du premier branchement`,pipe:pp.id})}}
   });
+  supplyIssues(lid).forEach(x=>out.push(x));
+  return out}
+const SRC={compteur:['out'],cuve:['out'],colonne:['c'],chauffe:['ec']};
+function supplyIssues(lid){const ps=pipesL(lid).filter(p=>p.net!=='EV');if(!ps.length)return[];
+  const par={};ps.forEach(p=>par[p.id]=p.id);const f=x=>par[x]===x?x:(par[x]=f(par[x]));const u=(a,b)=>{if(par[a]!=null&&par[b]!=null)par[f(a)]=f(b)};
+  ps.forEach(p=>['from','to'].forEach(k=>{const r=p[k];if(r&&r.pipe)u(p.id,r.pipe)}));
+  const byPort={},fed=new Set();
+  ps.forEach(p=>['from','to'].forEach(k=>{const r=p[k];if(!(r&&r.item))return;const it=PJ.items.find(i=>i.id===r.item);if(!it)return;
+    const key=it.type==='nourrice'?it.id:it.id+'|'+r.port;(byPort[key]=byPort[key]||[]).push(p.id);
+    if(SRC[it.type]&&SRC[it.type].includes(r.port))fed.add(p.id)}));
+  Object.entries(byPort).forEach(([key,a])=>{const it=PJ.items.find(i=>i.id===key.split('|')[0]);if(!it)return;if(it.type==='nourrice'||DEFS[it.type].riser||(SRC[it.type]&&key.includes('|')))a.slice(1).forEach(x=>u(a[0],x))});
+  const comps={};ps.forEach(p=>(comps[f(p.id)]=comps[f(p.id)]||[]).push(p));
+  const okRoots=new Set([...fed].map(x=>f(x)));const out=[];
+  Object.entries(comps).forEach(([r,a])=>{if(okRoots.has(r))return;let pt=null,pid=a[0].id;
+    for(const p of a){if(!p.from){pt=p.pts[0];pid=p.id;break}if(!p.to){pt=p.pts[p.pts.length-1];pid=p.id;break}}
+    if(!pt)pt=a[0].pts[0];const n=a[0].net;
+    out.push({pt,msg:n==='EC'?'Eau chaude sans alimentation : la relier au départ EC d’un chauffe-eau (directement ou par une nourrice EC)':'Eau froide sans alimentation : la relier à un compteur, une cuve ou une colonne montante (directement ou par une nourrice EF)',pipe:pid})});
   return out}
 function sAlong(fp,pt){let acc=0,best=null;for(let i=1;i<fp.length;i++){const q=projSeg(pt,fp[i-1],fp[i]),d=dist(q,pt);if(!best||d<best.d)best={d,s:acc+dist(fp[i-1],q)};acc+=dist(fp[i-1],fp[i])}return best?best.s:0}
 function pipeSVG(pp,o={}){
@@ -508,11 +529,12 @@ function renderWorld(){
   s+=arrowsSVG(pipes,7.5/k);
   if(PJ.info.siph!==false)s+=siphSVG(items,6.5/k);
   if(showLabels)s+=labelsSVG(pipes,items,10.5/k);
-  items.forEach(it=>s+=itemLabel(it,Math.max(11/k,.06)));
+  {const pl=[];items.forEach(it=>s+=itemLabel(it,Math.max(11/k,.06),pl))}
   items.forEach(it=>s+=portsSVG(it));
   pipes.forEach(pp=>nonStd(pp).forEach(v=>s+=`<circle cx="${v.x}" cy="${v.y}" r="${6/k}" fill="none" stroke="#E8761A" stroke-width="2.2" pointer-events="none"/>`));
   const iss=issues(LV);iss.forEach(x=>s+=`<g pointer-events="none"><circle cx="${x.pt.x}" cy="${x.pt.y}" r="${9/k}" fill="#E24B4A" stroke="#fff" stroke-width="2"/><text x="${x.pt.x}" y="${x.pt.y+4.5/k}" font-size="${13/k}" text-anchor="middle" fill="#fff" font-family="Arial" font-weight="bold">!</text></g>`);
   if(sel&&sel.kind==='pipe'&&tool==='select'){const pp=PJ.pipes.find(q=>q.id===sel.id);if(pp)pp.pts.forEach((p,i)=>{const att=(i===0&&pp.from)||(i===pp.pts.length-1&&pp.to);if(!att)s+=`<rect x="${p.x-4/k}" y="${p.y-4/k}" width="${8/k}" height="${8/k}" fill="#fff" stroke="#E8761A" stroke-width="1.6" data-vtx="${i}" style="cursor:grab"/>`})}
+  if(draft&&draft.pair){const pts=draft.pts.concat(draft.preview?draft.preview:[]);if(pts.length>1){const o=offsetPts(pts,PAIRD);s+=`<polyline points="${[draft.pair.start].concat(o.slice(1)).map(p=>p.x+','+p.y).join(' ')}" fill="none" stroke="${NETS[draft.pair.net].color}" stroke-width="2" opacity=".6" pointer-events="none"/>`}}
   if(draft){const n=NETS[draft.net];const pts=draft.pts.concat(draft.preview?draft.preview:[]);s+=`<polyline points="${pts.map(p=>p.x+','+p.y).join(' ')}" fill="none" stroke="${n.color}" stroke-width="${n.w}" stroke-dasharray="${n.dash}" stroke-linejoin="round" opacity=".85" pointer-events="none"/>`;
     if(draft.preview&&draft.preview.length){const a=draft.pts[draft.pts.length-1],b=draft.preview[draft.preview.length-1];const l=dist(a,b);let t=fmt(l)+' m';
       const fp=draft.preview[0];if(draft.net==='EV'&&draft.pts.length>=2&&dist(a,fp)>1e-3){const d=Math.abs(deflAt(draft.pts[draft.pts.length-2],a,fp));if(d>=3)t+=' · '+(comName(d)||'angle non standard '+Math.round(d)+'°')}
@@ -524,7 +546,7 @@ function renderWorld(){
   $('#cv').innerHTML=s;
   $('#st_zoom').textContent='· '+Math.round(k)+' px/m';
   const nf=freePorts().filter(f=>!f.p.multi&&!f.p.spare).length;let ph='';
-  if(iss.length)ph+=`<span class="pill err" onclick="cycleIssue()" title="Aller à l’erreur suivante">${iss.length} erreur${iss.length>1?'s':''} d’évacuation</span>`;
+  if(iss.length)ph+=`<span class="pill err" onclick="cycleIssue()" title="Aller à l’erreur suivante">${iss.length} erreur${iss.length>1?'s':''}</span>`;
   if(ovl.length)ph+=`<span class="pill err" onclick="cycleOvl()">${ovl.length} appareils se chevauchent</span>`;
   if(nf)ph+=`<span class="pill warn" onclick="cycleFree()" title="Aller au point suivant">${nf} point${nf>1?'s':''} à raccorder</span>`;
   if(!ph&&items.length)ph=`<span class="pill ok">Tout est raccordé</span>`;
@@ -541,6 +563,7 @@ function hintFor(){
   if(step==='plan')return tool==='movePlan'?'Faites glisser le plan pour le recaler. <span class="kbd">Échap</span> pour terminer.':'Importez le plan du niveau (image ou PDF), puis réglez son opacité.';
   if(step==='echelle')return calib?(calib.pts.length<2?'Cliquez le '+(calib.pts.length?'second':'premier')+' point d’une cote connue.':'Saisissez la longueur réelle à droite.'):'Lancez l’étalonnage à droite.';
   if(tool==='place')return `Cliquez pour poser · <span class="kbd">R</span> pivoter · <span class="kbd">M</span> miroir · <span class="kbd">Échap</span> terminer`;
+  if(tool==='pipe'&&pairMode&&!draft)return 'Mode paire : cliquez un départ de nourrice, tracez le trajet, puis cliquez l’appareil (EF et EC sont posés ensemble).';
   if(tool==='pipe')return draft?`Cliquez pour ajouter un coude · cliquez un point de raccordement pour finir · <span class="kbd">Entrée</span>/double-clic fin libre · <span class="kbd">⌫</span> annuler le dernier point · <span class="kbd">Maj</span> angle libre`:`Cliquez un point de raccordement d’appareil pour démarrer (le réseau est choisi automatiquement)`;
   return `Glissez pour déplacer · <span class="kbd">R</span> pivoter · <span class="kbd">M</span> miroir · <span class="kbd">Suppr</span> effacer · molette = zoom · glisser le fond = déplacer la vue`;
 }
@@ -615,8 +638,42 @@ function cornerTo(a,b,prev,net,tdir){
   return [];
 }
 function tdirOf(s){if(!s||!s.pp)return null;const r=nearestOnPipe(s.pt,s.pp);if(!r)return null;const a=s.pp.pts[r.i-1],b=s.pp.pts[r.i],l=dist(a,b)||1;return{x:(b.x-a.x)/l,y:(b.y-a.y)/l}}
+let pairMode=false;const PAIRD=.06;
+function offsetPts(pts,d){const n=pts.length;if(n<2)return pts.map(p=>({...p}));const N=[];for(let i=1;i<n;i++){const a=pts[i-1],b=pts[i],l=dist(a,b)||1;N.push({x:-(b.y-a.y)/l,y:(b.x-a.x)/l})}
+  const o=[{x:pts[0].x+N[0].x*d,y:pts[0].y+N[0].y*d}];
+  for(let i=1;i<n-1;i++){const n1=N[i-1],n2=N[i],bx=n1.x+n2.x,by=n1.y+n2.y,dot=1+n1.x*n2.x+n1.y*n2.y;o.push(dot<.05?{x:pts[i].x+n2.x*d,y:pts[i].y+n2.y*d}:{x:pts[i].x+bx*d/dot,y:pts[i].y+by*d/dot})}
+  o.push({x:pts[n-1].x+N[n-2].x*d,y:pts[n-1].y+N[n-2].y*d});return o}
+function pairTarget(p){const k=view.k,on=draft.net,pn=draft.pair.net;let best=null;
+  itemsL(LV).forEach(it=>{if(DEFS[it.type].riser||it.type==='nourrice')return;const ps=portsOf(it),a=ps.find(q=>q.net===on&&!q.multi&&!conns(it.id,q.id)),b=ps.find(q=>q.net===pn&&!q.multi&&!conns(it.id,q.id));if(!a)return;
+    const f=footAABB(it,.05),inside=p.x>=f.x0&&p.x<=f.x1&&p.y>=f.y0&&p.y<=f.y1,d=Math.min(dist(p,pw(it,a)),b?dist(p,pw(it,b)):1e9);
+    if((inside||d<16/k)&&(!best||d<best.d))best={d,it,a,b}});return best}
+function finishPair(t,e){
+  const main=draft.pts.slice(),last=main[main.length-1],aw=pw(t.it,t.a);
+  const mp=main.concat(routeTo(last,aw,main[main.length-2],draft.net,null),[aw]);
+  pushUndo();
+  const mk=(net,pts,from,to,dia)=>{const q=[];pts.forEach(p=>{if(!q.length||dist(q[q.length-1],p)>1e-3)q.push({x:p.x,y:p.y})});if(q.length<2)return;PJ.pipes.push({id:uid(),lv:LV,net,pts:q,from,to,dia})};
+  mk(draft.net,mp,draft.from,{item:t.it.id,port:t.a.id},draft.dia||t.a.dia);
+  if(t.b){const bw=pw(t.it,t.b),st=draft.pair.start;let bestP=null;
+    for(const sd of [1,-1]){const off=offsetPts(main,sd*PAIRD),mid=off.slice(1);let pts=[st];
+      if(mid.length){const a0=main[0],a1=main[1],l0=dist(a0,a1)||1,ux=(a1.x-a0.x)/l0,uy=(a1.y-a0.y)/l0,o0=off[0],tt=(st.x-o0.x)*ux+(st.y-o0.y)*uy,q={x:o0.x+ux*tt,y:o0.y+uy*tt};
+        if(tt>-.01&&tt<l0-.01)pts=pts.concat([q],mid);else pts=pts.concat(routeTo(st,mid[0],null,draft.pair.net,null),mid);const l2=pts[pts.length-1];pts=pts.concat(routeTo(l2,bw,pts[pts.length-2],draft.pair.net,null),[bw])}
+      else pts=pts.concat(routeTo(st,bw,null,draft.pair.net,null),[bw]);
+      let L=0;for(let i=1;i<pts.length;i++)L+=dist(pts[i-1],pts[i]);if(!bestP||L<bestP.L)bestP={pts,L}}
+    mk(draft.pair.net,bestP.pts,draft.pair.from,{item:t.it.id,port:t.b.id},t.b.dia);
+  }
+  save();draft=null;snapI=null;setHint(t.b?'Paire EF + EC tracée.':'Cet appareil n’a qu’une arrivée : un seul tuyau est posé.');renderWorld();if(!sel)renderProps();
+}
 function pipeClick(p,e){
   const free=e.shiftKey;
+  if(!draft&&pairMode){
+    const s=findSnap(p,null);
+    if(!(s&&s.port&&s.pd.net!=='EV')){setHint('Mode paire : cliquez un départ de nourrice (EF ou EC) pour commencer.');return}
+    const net=s.pd.net,other=net==='EF'?'EC':'EF';let pb=null;
+    itemsL(LV).forEach(it=>portsOf(it).forEach(q=>{if(q.net!==other||(!q.multi&&conns(it.id,q.id)))return;const w=pw(it,q),d=dist(w,s.pt);if(d<.6&&(!pb||d<pb.d))pb={d,w,ref:{item:it.id,port:q.id}}}));
+    if(!pb){setHint('Pas de départ '+other+' libre à moins de 60 cm : tracé simple.');}
+    curNet=net;draft={net,pts:[{x:s.pt.x,y:s.pt.y}],from:s.port,dia:s.pd.multi?null:s.pd.dia,preview:null,pair:pb?{net:other,from:pb.ref,start:pb.w}:null};renderWorld();return;
+  }
+  if(draft&&draft.pair){const t=pairTarget(p);if(t){finishPair(t,e);return}}
   if(!draft){
     const s=findSnap(p,null);
     let net=curNet,from=null,pt=p,dia=null;
@@ -771,9 +828,10 @@ document.addEventListener('keydown',e=>{
   if(k==='m')mirSel();
   if(k==='v')setTool('select');
   if(k==='t')setTool('pipe');
-  if(k==='1'){curNet='EF';setTool('pipe')}
-  if(k==='2'){curNet='EC';setTool('pipe')}
-  if(k==='3'){curNet='EV';setTool('pipe')}
+  if(k==='1'){pairMode=false;curNet='EF';setTool('pipe')}
+  if(k==='2'){pairMode=false;curNet='EC';setTool('pipe')}
+  if(k==='3'){pairMode=false;curNet='EV';setTool('pipe')}
+  if(k==='4'){pairMode=true;curNet='EF';setTool('pipe')}
   if(k==='f')fitView();
 });
 document.addEventListener('keyup',e=>{if(e.key===' ')spaceDown=false});
@@ -803,7 +861,8 @@ function palGrid(){const q=libQ.trim().toLowerCase();const keys=Object.keys(DEFS
 function renderRail(){
   const r=$('#rail');
   r.innerHTML=`<button class="rb ${tool==='select'?'on':''}" onclick="setTool('select')" title="Sélection (V)">${IC('pointer')}</button>
-  ${['EF','EC','EV'].map((n,i)=>`<button class="rb net ${tool==='pipe'&&curNet===n?'on':''}" style="border-left-color:${NETS[n].color};${n==='EV'?'border-left-style:dashed':''}" onclick="curNet='${n}';setTool('pipe')" title="Tracer : ${NETS[n].name} (${i+1})">${n}</button>`).join('')}
+  ${['EF','EC','EV'].map((n,i)=>`<button class="rb net ${tool==='pipe'&&!pairMode&&curNet===n?'on':''}" style="border-left-color:${NETS[n].color};${n==='EV'?'border-left-style:dashed':''}" onclick="pairMode=false;curNet='${n}';setTool('pipe')" title="Tracer : ${NETS[n].name} (${i+1})">${n}</button>`).join('')}
+  <button class="rb ${tool==='pipe'&&pairMode?'on':''}" style="font-size:10px;line-height:1.05;border-left:3px solid #378ADD;border-right:3px solid #E24B4A;border-radius:4px" onclick="pairMode=true;curNet='EF';setTool('pipe')" title="Tracer EF + EC en paire (4)">EF<br>EC</button>
   <div class="rsep"></div>
   <button class="rb ${showLabels?'on':''}" onclick="showLabels=!showLabels;renderRail();renderWorld()" title="Étiquettes des tuyaux">${IC('tag')}</button>
   <button class="rb ${PJ.info.siph!==false?'on':''}" onclick="PJ.info.siph=PJ.info.siph===false;save();renderRail();renderWorld()" title="Repères siphon">${IC('siphon')}</button>
@@ -906,6 +965,7 @@ function renderProps(){
       if(it.type==='chute')h+=`<label style="display:flex;gap:6px;align-items:center;margin-top:10px;color:var(--txt)"><input type="checkbox" style="width:auto" ${it.vent?'checked':''} onchange="setProp('vent',this.checked,true)"> Prolongée en ventilation (toiture)</label>`;
       h+=`<p class="hint">La ${it.type==='chute'?'chute':'colonne'} apparaît sur chaque niveau coché : placez-la au même endroit et raccordez-y les tuyaux du niveau.</p>`;
     }
+    if(it.oldConv&&CONVT.includes(it.type))h+=`<div style="background:#fff3e8;border:1px solid #f3c79f;border-radius:8px;padding:8px 10px;margin-top:12px;font-size:12.5px;color:#8a4510">Ancienne convention : eau froide à gauche. <button style="margin-top:6px;width:100%" onclick="fixConv()">Passer au chaud à gauche</button></div>`;
     h+=`<h3>Raccordements</h3><table>`+portsOf(it).map(p=>{const c=conns(it.id,p.id),n=NETS[p.net],list=DIA[p.net];
       return `<tr><td><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${c?n.color:'#fff'};border:2px solid ${n.color};vertical-align:-1px"></span> ${p.role||n.name}</td><td style="width:84px"><select style="padding:3px 4px" onchange="setDia('${p.id}',+this.value)">${list.map(v=>`<option ${v==p.dia?'selected':''}>${v}</option>`).join('')}</select></td></tr>`}).join('')+`</table>`;
     const free=portsOf(it).filter(p=>!conns(it.id,p.id)&&!p.multi).length;
@@ -936,6 +996,7 @@ function setProp(k,v,re){const it=selItem();if(!it)return;pushUndo();
   grp.forEach(i=>{i[k]=v});
   if(k==='net'){PJ.pipes.forEach(pp=>{['from','to'].forEach(kk=>{if(pp[kk]&&grp.some(g=>g.id===pp[kk].item)&&pp.net!==v)pp[kk]=null})})}
   syncPipes();save();renderWorld();renderProps()}
+function fixConv(){const it=selItem();if(!it)return;pushUndo();delete it.oldConv;syncPipes();save();renderWorld();renderProps()}
 function setModel(i){const it=selItem();if(!it||i<0)return;const m=MODELS[it.type][i];pushUndo();it.w=m[1];it.h=m[2];it.style=m[3]||null;syncPipes();save();renderWorld();renderProps()}
 function setDim(k,v){const it=selItem();const x=parseFloat(String(v).replace(',','.'))/100;if(!it||!(x>=.05&&x<=20)){renderProps();return}pushUndo();const sz=sizeOf(it);it.w=it.w||sz.w;it.h=it.h||sz.h;if(ROUND.includes(it.type)){it.w=x;it.h=x}else it[k]=x;syncPipes();save();renderWorld();renderProps()}
 function saveDefault(){const it=selItem();if(!it)return;const d=getDefaults(),sz=sizeOf(it);d[it.type]={w:sz.w,h:sz.h,style:it.style||null};try{localStorage.setItem('ap_defaults',JSON.stringify(d))}catch(e){}const m=$('#dfMsg');if(m)m.textContent='Enregistré : les prochains appareils de ce type auront cette taille.'}
@@ -1007,7 +1068,7 @@ function renderMetre(){
     <button onclick="exportCSV()">Exporter CSV (Excel)</button><button class="acc" onclick="printPDF()">Exporter PDF</button></div>
     ${fp?`<p style="margin:10px 0 0"><span class="badge">${fp} point${fp>1?'s':''} d’appareil non raccordé${fp>1?'s':''}</span> — vérifiez le tracé avant d’exporter.</p>`:''}
     ${(()=>{const f=metre().fit,n=Object.keys(f).filter(k=>/non standard|contre-courant/.test(k)).reduce((t,k)=>t+f[k],0);return n?`<p style="margin:8px 0 0"><span class="badge">${n} raccord${n>1?'s':''} d’évacuation hors commerce</span> — repérés par un cercle orange sur le plan.</p>`:''})()}
-    ${(()=>{const a=PJ.levels.flatMap(l=>issues(l.id).map(x=>l.name+' : '+x.msg));return a.length?`<div style="margin:8px 0 0;color:#b42318;font-size:13px"><b>${a.length} erreur${a.length>1?'s':''} d’évacuation</b><ul style="margin:4px 0 0;padding-left:18px">${a.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''})()}
+    ${(()=>{const a=PJ.levels.flatMap(l=>issues(l.id).map(x=>l.name+' : '+x.msg));return a.length?`<div style="margin:8px 0 0;color:#b42318;font-size:13px"><b>${a.length} erreur${a.length>1?'s':''}</b><ul style="margin:4px 0 0;padding-left:18px">${a.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''})()}
     ${(()=>{const n=PJ.levels.reduce((t,l)=>t+overlaps(l.id).length,0);return n?`<p style="margin:8px 0 0"><span class="badge">${n} appareils se chevauchent</span> — contour rouge sur le plan.</p>`:''})()}
     ${unc.length?`<p style="margin:8px 0 0"><span class="badge">Plan non étalonné : ${esc(unc.join(', '))}</span> — les longueurs de ce niveau sont approximatives.</p>`:''}</div>
     <div class="card">${metreHTML()}</div>
@@ -1048,7 +1109,7 @@ function printPDF(){
     itemsL(l.id).forEach(it=>svg+=itemSVG(it));
     pipesL(l.id).forEach(pp=>svg+=pipeSVG(pp,{print:true}));svg+=arrowsSVG(pipesL(l.id),1.8*s/1000);
     const fsP=2.3*s/1000;svg+=labelsSVG(pipesL(l.id),itemsL(l.id),fsP);if(PJ.info.siph!==false)svg+=siphSVG(itemsL(l.id),1.5*s/1000);
-    itemsL(l.id).forEach(it=>svg+=itemLabel(it,2.6*s/1000));
+    {const pl=[];itemsL(l.id).forEach(it=>svg+=itemLabel(it,2.6*s/1000,pl))}
     itemsL(l.id).forEach(it=>svg+=portsSVG(it,{print:true,k:kp}));
     svg+='</g></svg>';
     svg=svg.replace(/<(polyline|path|rect|circle|ellipse|line)([^>]*?)(\/?)>/g,(m0,t,a,c)=>`<${t}${a} vector-effect="non-scaling-stroke"${c}>`);
@@ -1130,7 +1191,7 @@ function renderNew(){const v=id=>$(id)?$(id).value:'';const nm=v('#np_name'),cl=
 async function newProject(){
   const name=$('#np_name').value.trim();if(!name){$('#npErr').textContent='Donnez un nom au projet.';$('#np_name').focus();return}
   const levels=[];for(let i=0;i<=NP.top;i++)levels.push({id:uid(),name:i?'R+'+i:'RDC',h:3,plan:null});
-  const p={id:uid(),created:Date.now(),updated:Date.now(),info:{name,client:$('#np_client').value.trim(),lieu:$('#np_lieu').value.trim(),mat:NP.mat,marge:10},levels,items:[],pipes:[]};
+  const p={id:uid(),conv:2,created:Date.now(),updated:Date.now(),info:{name,client:$('#np_client').value.trim(),lieu:$('#np_lieu').value.trim(),mat:NP.mat,marge:10},levels,items:[],pipes:[]};
   const f=NP.file;await dbPut(p);closeModal();
   if(f){openProject(p,'plan');await loadPlanFile(f,true)}else openProject(p,'trace');
 }
@@ -1146,7 +1207,7 @@ async function importJSON(inp){const f=inp.files[0];if(!f)return;try{const p=JSO
 function loadLogo(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const img=new Image();img.onload=()=>{const c=document.createElement('canvas'),s=Math.min(1,400/Math.max(img.width,img.height));c.width=img.width*s;c.height=img.height*s;c.getContext('2d').drawImage(img,0,0,c.width,c.height);setLogo(c.toDataURL('image/png'))};img.src=r.result};r.readAsDataURL(f);inp.value=''}
 function setLogo(v){try{if(v)localStorage.setItem('ap_logo',v);else localStorage.removeItem('ap_logo')}catch(e){}openSettings()}
 function openProject(p,st){
-  PJ=p;PJ.info.marge=PJ.info.marge??10;LV=p.levels[0].id;UNDO=[];REDO=[];sel=null;draft=null;tool='select';srcCache={};libQ='';
+  PJ=p;PJ.info.marge=PJ.info.marge??10;if(!PJ.conv){PJ.items.forEach(it=>{if(CONVT.includes(it.type))it.oldConv=true});PJ.conv=2}LV=p.levels[0].id;UNDO=[];REDO=[];sel=null;draft=null;tool='select';srcCache={};libQ='';
   p.levels.forEach(l=>{if(l.plan)srcCache[l.id]=l.plan.src;autoConnect(l.id)});syncPipes();
   $('#home').classList.add('hide');
   step=st||(p.items.length?'trace':'plan');renderAll.fitted=false;renderAll();
