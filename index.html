@@ -619,6 +619,15 @@ function finishPipe(){
   draft=null;snapI=null;setHint(hintFor());renderWorld();if(!sel)renderProps();
 }
 
+function autoConnect(lid){let n=0;const k=view.k;
+  pipesL(lid).forEach(pp=>{['from','to'].forEach(key=>{if(pp[key])return;const i=key==='from'?0:pp.pts.length-1,e=pp.pts[i];let best=null;
+    itemsL(lid).forEach(it=>portsOf(it).forEach(q=>{if(q.net!==pp.net)return;if(!q.multi&&conns(it.id,q.id)>0)return;
+      const other=key==='from'?pp.to:pp.from;if(other&&other.item===it.id&&other.port===q.id)return;
+      if(pp.net==='EV'&&!q.multi){const o=portInfo(other);if(o&&!o.multi)return}
+      const w=pw(it,q),d=dist(w,e);let tol=14/k;if(q.multi){const f=footAABB(it);if(e.x>=f.x0&&e.x<=f.x1&&e.y>=f.y0&&e.y<=f.y1)tol=Infinity}
+      if(d<=tol&&(!best||d<best.d))best={d,ref:{item:it.id,port:q.id},w}}));
+    if(best){pp[key]=best.ref;pp.pts[i]={x:best.w.x,y:best.w.y};n++}})});
+  return n}
 function placeItem(p){
   pushUndo();
   const it={id:uid(),type:placeType,lv:LV,x:p.x,y:p.y,rot:ghost.rot,mir:ghost.mir};
@@ -631,7 +640,7 @@ function placeItem(p){
     it.label=LABELS[placeType]+(gids.size+1);
   }
   if(DEFS[placeType].riser){it.gid=uid();it.vent=placeType==='chute'}
-  PJ.items.push(it);pushRecent(placeType);save();sel={kind:'item',id:it.id};renderProps();renderWorld();
+  PJ.items.push(it);pushRecent(placeType);autoConnect(LV);save();sel={kind:'item',id:it.id};renderProps();renderWorld();
 }
 
 const cv=()=>$('#cv');
@@ -674,8 +683,8 @@ function onMove(e){
 }
 function onUp(e){
   if(!drag)return;
-  if(drag.type==='item'&&drag.moved){UNDO.push(drag.snap);REDO=[];save()}
-  if(drag.type==='vtx'){if(!drag.moved)UNDO.pop();else save()}
+  if(drag.type==='item'&&drag.moved){UNDO.push(drag.snap);REDO=[];if(autoConnect(LV)){syncPipes();renderWorld()}save()}
+  if(drag.type==='vtx'){if(!drag.moved)UNDO.pop();else{if(autoConnect(LV))renderWorld();save()}}
   if(drag.type==='plan')save();
   if(drag.type==='pan'&&drag.click&&tool==='select'){sel=null;renderProps();renderWorld()}
   drag=null;
@@ -1108,7 +1117,7 @@ function loadLogo(inp){const f=inp.files[0];if(!f)return;const r=new FileReader(
 function setLogo(v){try{if(v)localStorage.setItem('ap_logo',v);else localStorage.removeItem('ap_logo')}catch(e){}openSettings()}
 function openProject(p,st){
   PJ=p;PJ.info.marge=PJ.info.marge??10;LV=p.levels[0].id;UNDO=[];REDO=[];sel=null;draft=null;tool='select';srcCache={};libQ='';
-  p.levels.forEach(l=>{if(l.plan)srcCache[l.id]=l.plan.src});
+  p.levels.forEach(l=>{if(l.plan)srcCache[l.id]=l.plan.src;autoConnect(l.id)});syncPipes();
   $('#home').classList.add('hide');
   step=st||(p.items.length?'trace':'plan');renderAll.fitted=false;renderAll();
   setTimeout(()=>{fitView();renderAll.fitted=true},0);
