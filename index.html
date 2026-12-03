@@ -1036,6 +1036,7 @@ function renderProps(){
     <label>Planches</label>
     <label style="display:flex;gap:6px;align-items:center;color:var(--txt);margin:4px 0"><input type="checkbox" style="width:auto" ${zz.ev!==false?'checked':''} onchange="setZone('ev',this.checked)"> Évacuation</label>
     <label style="display:flex;gap:6px;align-items:center;color:var(--txt);margin:4px 0"><input type="checkbox" style="width:auto" ${zz.al!==false?'checked':''} onchange="setZone('al',this.checked)"> Alimentation</label>
+    <label style="display:flex;gap:6px;align-items:center;color:var(--txt);margin:4px 0"><input type="checkbox" style="width:auto" ${zz.rep!==false?'checked':''} onchange="setZone('rep',this.checked)"> Repères des raccords</label>
     <label>Notes de la planche</label><textarea rows="4" style="font:inherit;border:1px solid var(--line);border-radius:8px;padding:7px 9px;width:100%;resize:vertical" oninput="selZone().notes=this.value;save()">${esc(zz.notes||'')}</textarea>
     <p class="hint">La partie grisée du cadre sera couverte par le cartouche. Glissez l’étiquette orange pour déplacer la zone.</p>
     <button class="acc" style="width:100%;margin-top:6px" onclick="exportZone('${zz.id}')">${IC('pdf',16)} Exporter cette zone</button>
@@ -1185,7 +1186,7 @@ let KV={};
 function kvGet(k){return new Promise(res=>{try{const t=DB.transaction('kv').objectStore('kv').get(k);t.onsuccess=()=>res(t.result?t.result.v:null);t.onerror=()=>res(null)}catch(e){res(null)}})}
 function kvPut(k,v){return new Promise(res=>{const t=DB.transaction('kv','readwrite');t.objectStore('kv').put({k,v});t.oncomplete=()=>res()})}
 function drafter(){try{return Object.assign({nom:'MBENGUE ARCHIBUILDING',mail:'mbenguearchibuilding@gmail.com',tel:'70 562 32 06'},JSON.parse(localStorage.getItem('ap_drafter')||'{}'))}catch(e){return{nom:'MBENGUE ARCHIBUILDING',mail:'mbenguearchibuilding@gmail.com',tel:'70 562 32 06'}}}
-const NAVY_T='#0C447C';
+const NAVY_T='#0C447C',EVC='#1B2F45',AXC='#C2477F';
 function roundPath(pts,r){if(pts.length<3)return 'M'+pts.map(p=>p.x+' '+p.y).join(' L');let d=`M${pts[0].x} ${pts[0].y}`;
   for(let i=1;i<pts.length-1;i++){const a=pts[i-1],b=pts[i],c=pts[i+1],l1=dist(a,b),l2=dist(b,c),rr=Math.min(r,l1/2,l2/2);
     const p1={x:b.x+(a.x-b.x)/l1*rr,y:b.y+(a.y-b.y)/l1*rr},p2={x:b.x+(c.x-b.x)/l2*rr,y:b.y+(c.y-b.y)/l2*rr};d+=` L${p1.x} ${p1.y} Q${b.x} ${b.y} ${p2.x} ${p2.y}`}
@@ -1205,20 +1206,37 @@ function exPipes(pipes,M,nets){let g='',over='';const tx=[];
   // alimentation : PER souple
   pipes.filter(p=>p.net!=='EV'&&nets.includes(p.net)).forEach(pp=>{const pe=pmat(pp)==='PEHD';g+=`<path d="${roundPath(pp.pts,pe?.05:.25)}" fill="none" stroke="${NETS[pp.net].color}" stroke-width="${M(pe?.7:.4)}" stroke-linecap="round" stroke-linejoin="round"/>`;
     tx.push({pp,t:`${pmat(pp)} ø ${pp.dia}`,fs:M(2),col:NAVY_T,off:M(1.6)})});
-  // évacuation : double trait + raccords
-  const ev=pipes.filter(p=>p.net==='EV'&&nets.includes('EV'));
-  ev.forEach(pp=>{const w=Math.max(M(1.3),pp.dia/1000),d='M'+pp.pts.map(p=>p.x+' '+p.y).join(' L');
-    g+=`<path d="${d}" fill="none" stroke="#185FA5" stroke-width="${w}" stroke-linejoin="miter" stroke-linecap="butt"/><path d="${d}" fill="none" stroke="#DCEBFA" stroke-width="${w-M(.45)}" stroke-linejoin="miter" stroke-linecap="butt"/><path d="${d}" fill="none" stroke="#3C6FB0" stroke-width="${M(.12)}" stroke-dasharray="${M(1.2)} ${M(.8)}"/>`;
-    const coll=(v,u)=>{const l=Math.hypot(u.x,u.y)||1,ux=u.x/l,uy=u.y/l,L=Math.min(M(2.4),w*1.4),a={x:v.x+ux*L*.15,y:v.y+uy*L*.15},b={x:v.x+ux*L,y:v.y+uy*L};
-      over+=`<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="#0F6E56" stroke-width="${w*1.3}"/><line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="#9FE1CB" stroke-width="${w*1.3-M(.35)}"/>`};
-    for(let i=1;i<pp.pts.length-1;i++){const v=pp.pts[i],a=pp.pts[i-1],c=pp.pts[i+1];coll(v,{x:a.x-v.x,y:a.y-v.y});coll(v,{x:c.x-v.x,y:c.y-v.y});over+=`<circle cx="${v.x}" cy="${v.y}" r="${w*.62}" fill="#9FE1CB" stroke="#0F6E56" stroke-width="${M(.18)}"/>`}
-    ['from','to'].forEach(k=>{const r=pp[k];const end=k==='from'?pp.pts[0]:pp.pts[pp.pts.length-1],nb=k==='from'?pp.pts[1]:pp.pts[pp.pts.length-2];
-      if(r&&r.pipe)coll(end,{x:nb.x-end.x,y:nb.y-end.y});
-      if(r&&r.item){const it=PJ.items.find(i=>i.id===r.item);if(it&&!DEFS[it.type].riser&&!['regard','regardsiph','fosse','puisard'].includes(it.type))over+=`<circle cx="${end.x}" cy="${end.y}" r="${w*.55}" fill="#F09595" stroke="#A32D2D" stroke-width="${M(.15)}"/>`}});
-    tx.push({pp,t:`PVC ${pp.dia}`,fs:M(2.3),col:NAVY_T,off:w/2+M(1.8),ev:true,w})});
-  return{g,over,tx}}
-function exLabels(tx,items,M){const obs=items.map(it=>footAABB(it,M(.5))),pl=[];let o='';
-  const hit=r=>obs.concat(pl).some(q=>r.x0<q.x1&&r.x1>q.x0&&r.y0<q.y1&&r.y1>q.y0);
+  // évacuation : tube au trait à son diamètre réel, raccords dessinés avec emboîtures, axe en trait mixte
+  const ev=pipes.filter(p=>p.net==='EV'&&nets.includes('EV')),lw=M(.2),bodies=[],socks=[],reps=[];let axes='';
+  const W=pp=>Math.max(M(1.1),pp.dia/1000),WC=pp=>W(pp)*1.2+M(.4),LS=pp=>Math.max(pp.dia/1000*.45,M(1.4));
+  const unit=(a,b)=>{const l=Math.hypot(b.x-a.x,b.y-a.y)||1;return{x:(b.x-a.x)/l,y:(b.y-a.y)/l}};
+  const sock=(v,u,off,pp)=>{const L=LS(pp),h=WC(pp)/2,nx=-u.y,ny=u.x,a={x:v.x+u.x*off,y:v.y+u.y*off},b={x:a.x+u.x*L,y:a.y+u.y*L};
+    socks.push(`<path d="M${a.x+nx*h} ${a.y+ny*h} L${b.x+nx*h} ${b.y+ny*h} L${b.x-nx*h} ${b.y-ny*h} L${a.x-nx*h} ${a.y-ny*h}Z" fill="#fff" stroke="${EVC}" stroke-width="${lw}" stroke-linejoin="round"/>`)};
+  ev.forEach(pp=>{const w=W(pp),d='M'+pp.pts.map(p=>p.x+' '+p.y).join(' L');bodies.push({d,w,j:'miter'});
+    axes+=`<path d="${d}" fill="none" stroke="${AXC}" stroke-width="${M(.12)}" stroke-dasharray="${M(5)} ${M(1)} ${M(.5)} ${M(1)}"/>`;
+    // coudes
+    for(let i=1;i<pp.pts.length-1;i++){const v=pp.pts[i],u1=unit(v,pp.pts[i-1]),u2=unit(v,pp.pts[i+1]),dg=180-Math.acos(Math.max(-1,Math.min(1,u1.x*u2.x+u1.y*u2.y)))*180/Math.PI;if(dg<5)continue;
+      const off=w*.25,e=off+LS(pp);bodies.push({d:`M${v.x+u1.x*e} ${v.y+u1.y*e} L${v.x} ${v.y} L${v.x+u2.x*e} ${v.y+u2.y*e}`,w:WC(pp)*.86,j:'round'});sock(v,u1,off,pp);sock(v,u2,off,pp);
+      reps.push({pt:v,t:`${comName(dg)||('Coude '+Math.round(dg)+'°')} Ø${pp.dia}`})}
+    // tés et culottes
+    ['from','to'].forEach(k=>{const r=pp[k];if(!(r&&r.pipe))return;const tg=PJ.pipes.find(q=>q.id===r.pipe);if(!tg||tg.net!=='EV')return;
+      const jp=k==='from'?pp.pts[0]:pp.pts[pp.pts.length-1],nb=k==='from'?pp.pts[1]:pp.pts[pp.pts.length-2],ns=nearestOnPipe(jp,tg);if(!ns)return;
+      const u=unit(tg.pts[ns.i-1],tg.pts[ns.i]),ub=unit(jp,nb),sn=Math.max(.35,Math.abs(u.x*ub.y-u.y*ub.x)),em=WC(pp)/2/sn+M(.4),eb=WC(tg)/2/sn+M(.3);
+      bodies.push({d:`M${jp.x-u.x*em} ${jp.y-u.y*em} L${jp.x+u.x*em} ${jp.y+u.y*em}`,w:WC(tg)*.86,j:'miter'});
+      bodies.push({d:`M${jp.x} ${jp.y} L${jp.x+ub.x*eb} ${jp.y+ub.y*eb}`,w:WC(pp)*.86,j:'miter'});
+      sock(jp,u,em,tg);sock(jp,{x:-u.x,y:-u.y},em,tg);sock(jp,ub,eb,pp);
+      const ang=junctionAngle(pp,tg),nm=ang<=55?'Culotte 45°':ang<=78?'Culotte 67°30':ang<=100?'Té 87°30':'Branchement à revoir';
+      reps.push({pt:jp,t:nm+(tg.dia!==pp.dia?` ${Math.max(tg.dia,pp.dia)}/${Math.min(tg.dia,pp.dia)}`:` Ø${pp.dia}`)})});
+    // sorties d'appareils
+    ['from','to'].forEach(k=>{const r=pp[k];if(!(r&&r.item))return;const it=PJ.items.find(i=>i.id===r.item);if(!it||DEFS[it.type].riser||['regard','regardsiph','fosse','puisard'].includes(it.type))return;
+      const end=k==='from'?pp.pts[0]:pp.pts[pp.pts.length-1];over+=`<circle cx="${end.x}" cy="${end.y}" r="${w*.42}" fill="#fff" stroke="${EVC}" stroke-width="${lw}"/><circle cx="${end.x}" cy="${end.y}" r="${w*.14}" fill="${EVC}"/>`});
+    tx.push({pp,t:`PVC ${pp.dia}`,fs:M(2.3),col:NAVY_T,off:WC(pp)/2+M(1.6),ev:true,w})});
+  g+=bodies.map(b=>`<path d="${b.d}" fill="none" stroke="${EVC}" stroke-width="${b.w}" stroke-linejoin="${b.j}" stroke-linecap="butt"/>`).join('')+bodies.map(b=>`<path d="${b.d}" fill="none" stroke="#fff" stroke-width="${Math.max(b.w-2*lw,b.w*.4)}" stroke-linejoin="${b.j}" stroke-linecap="butt"/>`).join('');
+  over=socks.join('')+axes+over;
+  return{g,over,tx,reps}}
+function exLabels(tx,items,M,reps){const obs=items.map(it=>footAABB(it,M(.5))),pl=[];let o='';const sp=[];
+  tx.forEach(L=>{const P=L.pp.pts,hw=(L.w||M(.6))/2+M(.4);for(let i=1;i<P.length;i++){const a=P[i-1],b=P[i],n=Math.max(1,Math.ceil(dist(a,b)/M(1)));for(let k=0;k<=n;k++)sp.push({x:a.x+(b.x-a.x)*k/n,y:a.y+(b.y-a.y)*k/n,h:hw})}});
+  const hit=r=>obs.concat(pl).some(q=>r.x0<q.x1&&r.x1>q.x0&&r.y0<q.y1&&r.y1>q.y0)||sp.some(p=>p.x>r.x0-p.h&&p.x<r.x1+p.h&&p.y>r.y0-p.h&&p.y<r.y1+p.h);
   tx.forEach(L=>{const pp=L.pp,fp=L.ev?flowPts(pp):pp.pts;const segs=[];for(let i=1;i<fp.length;i++)segs.push({a:fp[i-1],b:fp[i],l:dist(fp[i-1],fp[i])});segs.sort((x,y)=>y.l-x.l);
     const tw=L.t.length*L.fs*.58,th=L.fs*1.2;let done=false;
     for(const s of segs){if(done||s.l<tw*1.15)continue;const ux=(s.b.x-s.a.x)/s.l,uy=(s.b.y-s.a.y)/s.l;let an=Math.atan2(uy,ux)*180/Math.PI;const flip=an>90.01||an<-89.99;if(flip)an+=an>0?-180:180;
@@ -1229,17 +1247,21 @@ function exLabels(tx,items,M){const obs=items.map(it=>footAABB(it,M(.5))),pl=[];
         if(L.ev){const ax=s.a.x+ux*s.l*(t0+(t0<.6?.22:-.22)),ay=s.a.y+uy*s.l*(t0+(t0<.6?.22:-.22)),z=Math.min(L.w*.42,M(1.4));
           o+=`<path d="M${ax+ux*z*1.6} ${ay+uy*z*1.6} L${ax-ux*z-uy*z} ${ay-uy*z+ux*z} L${ax-ux*z+uy*z} ${ay-uy*z-ux*z}Z" fill="${NAVY_T}"/>`;
           const sx=ax-nx*L.off,sy=ay-ny*L.off;pl.push({x0:sx-L.fs,y0:sy-L.fs*.6,x1:sx+L.fs,y1:sy+L.fs*.6});o+=`<text transform="translate(${sx} ${sy}) rotate(${an})" y="${L.fs*.3}" font-size="${L.fs*.75}" fill="${L.col}" text-anchor="middle" font-family="Arial">${String(pp.slope??2).replace('.',',')}%</text>`}}}
-  });return o}
+  });
+  (reps||[]).forEach(R=>{const fs=M(1.9),tw=R.t.length*fs*.56,th=fs*1.3,L=M(7);
+    for(const [dx,dy] of [1,1.6,2.4].flatMap(f=>[[1,-1],[-1,-1],[1,1],[-1,1],[1.4,-.3],[-1.4,-.3],[1.4,.3],[-1.4,.3]].map(([a,b])=>[a*f,b*f]))){const ex=R.pt.x+dx*L*.7,ey=R.pt.y+dy*L*.7,x0=dx>0?ex:ex-tw,r={x0,y0:ey-th/2,x1:x0+tw,y1:ey+th/2};if(hit(r))continue;pl.push(r);
+      o+=`<path d="M${R.pt.x} ${R.pt.y} L${ex} ${ey}" stroke="#555" stroke-width="${M(.12)}" fill="none"/><circle cx="${R.pt.x}" cy="${R.pt.y}" r="${M(.35)}" fill="#555"/><text x="${dx>0?ex+M(.6):ex-M(.6)}" y="${ey+fs*.35}" font-size="${fs}" fill="#333" text-anchor="${dx>0?'start':'end'}" font-family="Arial">${esc(R.t)}</text>`;break}});
+  return o}
 function planSVG(z,nets){const g=zWorld(z),M=mm=>mm*(z.scale/1000),L=levelOf(z.lv),items=itemsL(z.lv),pipes=pipesL(z.lv);
   const vb=`${g.x0} ${g.y0} ${g.pw} ${g.ph}`,cid='c'+z.id+nets.join('');let s=`<svg xmlns="${SVGNS}" width="${g.L.pw}mm" height="${g.L.ph}mm" viewBox="${vb}"><defs><clipPath id="${cid}"><rect x="${g.x0}" y="${g.y0}" width="${g.pw}" height="${g.ph}"/></clipPath></defs><g clip-path="url(#${cid})">`;
   if(L.plan&&L.plan.src){const p=L.plan;s+=`<image href="${p.src}" x="${p.ox||0}" y="${p.oy||0}" width="${p.w/p.ppm}" height="${p.h/p.ppm}" opacity=".5" preserveAspectRatio="none" style="filter:grayscale(1)"/>`}
   const P=exPipes(pipes,M,nets);
   items.forEach(it=>{if(it.type==='nourrice'&&!nets.includes(it.net||'EF'))return;if(it.type==='chauffe'&&!nets.includes('EC')&&!nets.includes('EF'))return;s+=exItem(it,M)});
-  s+=P.g+P.over+exLabels(P.tx,items,M);
+  s+=P.g+P.over+exLabels(P.tx,items,M,z.kind!=='ens'&&z.rep!==false?P.reps:null);
   s+='</g></svg>';return s}
 function legendHTML(nets,lid){const its=itemsL(lid),has=t=>its.some(i=>i.type===t),row=(sym,t,hh=4)=>`<div class="lg"><span><svg width="14mm" height="${hh}mm" viewBox="0 0 14 ${hh}">${sym}</svg></span>${t}</div>`;let h='';
-  if(nets.includes('EV')){h+=row(`<rect x="0" y="1" width="14" height="2" fill="#DCEBFA" stroke="#185FA5" stroke-width=".25"/>`,'Évacuation PVC');
-    h+=row(`<rect x="5" y=".5" width="4" height="3" fill="#9FE1CB" stroke="#0F6E56" stroke-width=".2"/>`,'Raccords (coudes, culottes)');
+  if(nets.includes('EV')){h+=row(`<rect x="0" y="1" width="14" height="2" fill="#fff" stroke="${EVC}" stroke-width=".2"/><line x1="0" y1="2" x2="14" y2="2" stroke="${AXC}" stroke-width=".1" stroke-dasharray="2 .5 .3 .5"/>`,'Évacuation PVC (axe)');
+    h+=row(`<rect x="1" y="1" width="8" height="2" fill="#fff" stroke="${EVC}" stroke-width=".2"/><rect x="8" y=".4" width="3" height="3.2" fill="#fff" stroke="${EVC}" stroke-width=".2"/>`,'Raccord à emboîture');
     h+=row(`<polygon points="4.5,2 9.5,.4 9.5,3.6" fill="${NAVY_T}"/>`,'Sens de la pente');
     h+=row(`<rect x="4.8" y=".3" width="4.4" height="4.4" fill="#fff" stroke="#2C2C2A" stroke-width=".25"/><line x1="4.8" y1=".3" x2="9.2" y2="4.7" stroke="#2C2C2A" stroke-width=".15"/><line x1="9.2" y1=".3" x2="4.8" y2="4.7" stroke="#2C2C2A" stroke-width=".15"/>`,'Regard',5);
     if(has('chute'))h+=row(`<circle cx="7" cy="2" r="1.6" fill="#F1EFE8" stroke="#444" stroke-width=".3"/>`,'Chute EU/EV')}
