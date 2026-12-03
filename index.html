@@ -132,11 +132,36 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
   *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   html,body{background:#fff!important}
   #print{display:block!important}
-  @page{size:A3 landscape;margin:8mm}
-  .pp{page-break-after:always;width:404mm;height:281mm;position:relative;overflow:hidden}
-  .pp:last-child{page-break-after:auto}
+  @page{size:A3 landscape;margin:0}
+  .sh{page-break-after:always}
+  .sh:last-child{page-break-after:auto}
 }
-.pp{font-family:Arial,Helvetica,sans-serif;color:#111}
+.pp,.sh{font-family:Arial,Helvetica,sans-serif;color:#111}
+.sh{position:relative;overflow:hidden;background:#fff;box-sizing:border-box}
+.sh .in{position:absolute;border:0.5mm solid #111;box-sizing:border-box}
+.sh .cside{position:absolute;top:0;display:flex;flex-direction:column;gap:1.5mm;padding:0 0 1.5mm 1.5mm;box-sizing:border-box}
+.sh .cb{border:0.4mm solid #111;display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.sh .ct{font-weight:bold;font-size:3.2mm;padding:1.4mm 2mm;border-bottom:0.4mm solid #111}
+.sh .cc{padding:2mm 2.5mm;font-size:2.7mm;flex:1;overflow:hidden}
+.sh .cc.dm{font-weight:bold;font-size:2.9mm;line-height:1.5}
+.sh .lg{display:flex;align-items:center;gap:2mm;margin:1mm 0;font-weight:bold}
+.sh .lg>span{width:15mm;display:flex;justify-content:center}
+.sh .cband{position:absolute;left:0;border-top:0.5mm solid #111;display:grid;grid-template-columns:38mm 1fr 52mm;align-items:center;box-sizing:border-box}
+.sh .cband .bl{font-size:2.5mm;padding-left:3mm;color:#333}
+.sh .cband .bc{text-align:center;display:flex;flex-direction:column;gap:.8mm}.sh .cband .bc b{font-size:3.8mm}.sh .cband .bc span{font-size:2.9mm;font-weight:bold}
+.sh .cband .br{text-align:right;padding-right:3mm;display:flex;flex-direction:column;gap:.8mm}.sh .cband .br b{font-size:3.2mm}.sh .cband .br span{font-size:2.5mm}
+.sh .cov{position:absolute;left:14mm;top:14mm;right:14mm;bottom:14mm;border:0.6mm solid #111;padding:8mm;display:flex;flex-direction:column;align-items:center;gap:5mm;box-sizing:border-box}
+.sh .cvh{display:flex;align-items:center;justify-content:space-between;width:100%}.sh .cvr{font-size:6mm;font-weight:bold;border-bottom:0.5mm solid #111;padding-bottom:1mm}
+.sh .cvt{font-size:7mm;font-weight:bold;text-align:center;line-height:1.35}.sh .cva{font-size:3.6mm;font-weight:bold}
+.sh .cvp{width:100%;flex:1;display:flex;align-items:center;justify-content:center;overflow:hidden;min-height:60mm}.sh .cvp img{max-width:100%;max-height:100%;object-fit:contain}
+.sh .cvpl{width:100%;text-align:center;font-weight:bold;font-size:5mm;border-top:0.4mm solid #111;border-bottom:0.4mm solid #111;padding:2mm 0}
+.sh .cvmo{width:100%;display:flex;gap:4mm;align-items:baseline;border-bottom:0.8mm solid #111;padding-bottom:2mm}.sh .cvmo span{font-size:3.4mm}.sh .cvmo b{font-size:5mm}
+.sh .cvd{width:100%;display:grid;grid-template-columns:30mm 1fr;gap:1mm 3mm;font-size:3.2mm}
+.sh .toc{position:absolute;left:30mm;top:25mm;right:30mm;bottom:25mm;border:0.8mm double #111;padding:12mm 16mm}
+.sh .toc h1{font-size:9mm;margin:0 0 10mm;border-bottom:0.4mm solid #888;padding-bottom:3mm;font-weight:normal}
+.sh .toc ol{font-size:6mm;margin:0;padding-left:10mm}.sh .toc li{margin-bottom:5mm}.sh .toc .ti{font-size:3.6mm;margin-top:2mm}
+.sh .toc .ti div{display:flex;gap:2mm;margin:1mm 0}.sh .toc .dots{flex:1;border-bottom:0.3mm dotted #888;margin-bottom:1mm}
+.sh .inter{position:absolute;left:30mm;top:30mm;right:30mm;bottom:30mm;border:0.8mm double #111;display:flex;align-items:center;justify-content:center;font-size:12mm}
 .pp .plan{position:absolute;left:0;top:0;right:0;bottom:44mm;display:flex;align-items:center;justify-content:center}
 .pp .cart{position:absolute;right:0;bottom:0;width:190mm;height:40mm;border:0.4mm solid #111;display:grid;grid-template-columns:52mm 1fr 1fr;font-size:3.1mm}
 .pp .cart>div{border-right:0.3mm solid #111;padding:2mm 3mm}
@@ -187,7 +212,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
   <div id="right"></div>
 </div>
 
-<div id="print"></div>
+<div id="print"></div><style id="printcss"></style>
 
 <script>
 const $=s=>document.querySelector(s);
@@ -326,7 +351,7 @@ function getDefaults(){try{return JSON.parse(localStorage.getItem('ap_defaults')
 
 /* ---------- Stockage (IndexedDB) ---------- */
 let DB;
-function dbOpen(){return new Promise((res,rej)=>{const r=indexedDB.open('archiplomb',1);r.onupgradeneeded=()=>r.result.createObjectStore('projects',{keyPath:'id'});r.onsuccess=()=>{DB=r.result;res()};r.onerror=()=>rej(r.error)})}
+function dbOpen(){return new Promise((res,rej)=>{const r=indexedDB.open('archiplomb',2);r.onupgradeneeded=()=>{const d=r.result;if(!d.objectStoreNames.contains('projects'))d.createObjectStore('projects',{keyPath:'id'});if(!d.objectStoreNames.contains('kv'))d.createObjectStore('kv',{keyPath:'k'})};r.onsuccess=()=>{DB=r.result;res()};r.onerror=()=>rej(r.error)})}
 function dbAll(){return new Promise(res=>{const t=DB.transaction('projects').objectStore('projects').getAll();t.onsuccess=()=>res(t.result||[])})}
 function dbPut(p){return new Promise(res=>{const t=DB.transaction('projects','readwrite');t.objectStore('projects').put(p);t.oncomplete=()=>res()})}
 function dbDel(id){return new Promise(res=>{const t=DB.transaction('projects','readwrite');t.objectStore('projects').delete(id);t.oncomplete=()=>res()})}
@@ -349,7 +374,7 @@ function itemsL(lid){return PJ.items.filter(i=>i.lv===lid)}
 function pipesL(lid){return PJ.pipes.filter(p=>p.lv===lid)}
 function elevations(){let z=0;const m={};PJ.levels.forEach(l=>{m[l.id]=z;z+=+l.h||3});return m}
 
-function snap(){const lv=PJ.levels.map(l=>{const c={...l};if(c.plan){srcCache[l.id]=c.plan.src;c.plan={...c.plan,src:null}}return c});return JSON.stringify({items:PJ.items,pipes:PJ.pipes,levels:lv,info:PJ.info})}
+function snap(){const lv=PJ.levels.map(l=>{const c={...l};if(c.plan){srcCache[l.id]=c.plan.src;c.plan={...c.plan,src:null}}return c});return JSON.stringify({items:PJ.items,pipes:PJ.pipes,levels:lv,info:PJ.info,zones:PJ.zones||[]})}
 function restore(s){const o=JSON.parse(s);o.levels.forEach(l=>{if(l.plan)l.plan.src=srcCache[l.id]});Object.assign(PJ,o);if(!levelOf(LV))LV=PJ.levels[0].id;sel=null;draft=null;renderAll();save()}
 function pushUndo(){UNDO.push(snap());if(UNDO.length>80)UNDO.shift();REDO=[]}
 function undo(){if(!UNDO.length)return;REDO.push(snap());restore(UNDO.pop())}
@@ -526,6 +551,27 @@ function portsSVG(it,o={}){
 }
 function bboxItem(it){const s=sizeOf(it),r=Math.max(s.w,s.h)/2+.06;return{x:it.x-r,y:it.y-r,w:2*r,h:2*r}}
 
+/* ---------- Zones d'impression ---------- */
+const FORMATS={A3:[420,297],A4:[297,210]},SCALES=[20,25,50,75,100,125,150,200,250],ZMARG=8;
+let showZones=true;
+function zLayout(z){let [w,h]=FORMATS[z.fmt||'A3'];if(z.ori==='P')[w,h]=[h,w];const iw=w-2*ZMARG,ih=h-2*ZMARG,ens=z.kind==='ens',a4=z.fmt==='A4';
+  const cw=ens?0:(z.ori==='P'?(a4?40:50):(a4?50:62)),bh=a4?13:17;return{w,h,iw,ih,cw,bh,pw:iw-cw,ph:ih-bh}}
+function zWorld(z){const L=zLayout(z),k=(z.scale||50)/1000,W=L.iw*k,H=L.ih*k,x0=z.cx-W/2,y0=z.cy-H/2;return{L,k,W,H,x0,y0,pw:L.pw*k,ph:L.ph*k,cw:L.cw*k,bh:L.bh*k}}
+function zonesL(lid){return (PJ.zones||[]).filter(z=>z.lv===lid)}
+function zonesSVG(lid,k){let o='';zonesL(lid).forEach(z=>{const g=zWorld(z),isS=sel&&sel.kind==='zone'&&sel.id===z.id,col='#E8761A';
+  o+=`<g pointer-events="none"><rect x="${g.x0}" y="${g.y0}" width="${g.W}" height="${g.H}" fill="none" stroke="${col}" stroke-width="${isS?2.2:1.4}" stroke-dasharray="8 5"/>`;
+  if(g.cw)o+=`<rect x="${g.x0+g.pw}" y="${g.y0}" width="${g.cw}" height="${g.ph}" fill="#5F5E5A" fill-opacity=".10"/>`;
+  o+=`<rect x="${g.x0}" y="${g.y0+g.ph}" width="${g.W}" height="${g.bh}" fill="#5F5E5A" fill-opacity=".10"/></g>`;
+  const t=`${z.name||'Zone'} · ${z.fmt} ${z.ori==='P'?'portrait':'paysage'} · 1/${z.scale}`,fs=11/k,tw=t.length*fs*.56+fs;
+  o+=`<g data-zone="${z.id}" style="cursor:move"><rect x="${g.x0}" y="${g.y0-fs*1.6}" width="${tw}" height="${fs*1.6}" fill="${isS?col:'#fff'}" stroke="${col}" stroke-width="1"/><text x="${g.x0+fs*.5}" y="${g.y0-fs*.45}" font-size="${fs}" fill="${isS?'#fff':'#a2520d'}" font-family="Arial">${esc(t)}</text></g>`});return o}
+function addZone(p){pushUndo();PJ.zones=PJ.zones||[];const n=PJ.zones.filter(z=>z.kind!=='ens').length+1;const z={id:uid(),lv:LV,name:'ZONE '+n,fmt:'A3',ori:'L',scale:25,cx:p.x,cy:p.y,ev:true,al:true,notes:''};
+  const g=zWorld(z);z.cx=p.x+g.W/2-g.pw/2;z.cy=p.y+g.H/2-g.ph/2;PJ.zones.push(z);sel={kind:'zone',id:z.id};save();setTool('select');renderProps();fitZone(z)}
+function fitZone(z){const g=zWorld(z),r=cv().getBoundingClientRect();const k=Math.min((r.width-80)/g.W,(r.height-90)/g.H);view.k=Math.max(4,Math.min(400,k));view.tx=(r.width-g.W*view.k)/2-g.x0*view.k;view.ty=(r.height-g.H*view.k)/2+10-g.y0*view.k;renderWorld()}
+function selZone(){return sel&&sel.kind==='zone'?(PJ.zones||[]).find(z=>z.id===sel.id):null}
+function setZone(k,v){const z=selZone();if(!z)return;pushUndo();if(k==='scale'||k==='fmt'||k==='ori'){const a=zWorld(z),pcx=a.x0+a.pw/2,pcy=a.y0+a.ph/2;z[k]=v;const b=zWorld(z);z.cx=pcx-b.pw/2+b.W/2;z.cy=pcy-b.ph/2+b.H/2}else z[k]=v;save();renderWorld();if(k!=='notes'&&k!=='name')renderProps()}
+function ensureEns(){PJ.zones=PJ.zones||[];PJ.levels.forEach(l=>{if(PJ.zones.some(z=>z.lv===l.id&&z.kind==='ens'))return;if(!itemsL(l.id).length&&!pipesL(l.id).length&&!l.plan)return;
+  const b=levelBounds(l.id,!!l.plan),z={id:uid(),lv:l.id,kind:'ens',name:'ENSEMBLE',fmt:'A3',ori:'L',ev:true,al:true,notes:''},L=zLayout(z);
+  z.scale=SCALES.find(sc=>b.w*1000/sc<=L.pw&&b.h*1000/sc<=L.ph)||250;const g=zWorld({...z,cx:0,cy:0});z.cx=b.x+b.w/2-g.pw/2+g.W/2;z.cy=b.y+b.h/2-g.ph/2+g.H/2;PJ.zones.push(z)});save()}
 function renderWorld(){
   if(!PJ||!LV)return;
   const L=levelOf(LV),k=view.k;let s='';
@@ -550,6 +596,7 @@ function renderWorld(){
   pipes.forEach(pp=>nonStd(pp).forEach(v=>s+=`<circle cx="${v.x}" cy="${v.y}" r="${6/k}" fill="none" stroke="#E8761A" stroke-width="2.2" pointer-events="none"/>`));
   const issAll=issues(LV),iss=issAll.filter(x=>{const pp=PJ.pipes.find(q=>q.id===x.pipe);return!pp||vis(pp.net)});iss.forEach(x=>s+=`<g pointer-events="none"><circle cx="${x.pt.x}" cy="${x.pt.y}" r="${9/k}" fill="#E24B4A" stroke="#fff" stroke-width="2"/><text x="${x.pt.x}" y="${x.pt.y+4.5/k}" font-size="${13/k}" text-anchor="middle" fill="#fff" font-family="Arial" font-weight="bold">!</text></g>`);
   if(sel&&sel.kind==='pipe'&&tool==='select'){const pp=PJ.pipes.find(q=>q.id===sel.id);if(pp)pp.pts.forEach((p,i)=>{const att=(i===0&&pp.from)||(i===pp.pts.length-1&&pp.to);if(!att)s+=`<rect x="${p.x-4/k}" y="${p.y-4/k}" width="${8/k}" height="${8/k}" fill="#fff" stroke="#E8761A" stroke-width="1.6" data-vtx="${i}" style="cursor:grab"/>`})}
+  if(showZones&&step==='trace')s+=zonesSVG(LV,k);
   if(draft&&draft.pair){const pts=draft.pts.concat(draft.preview?draft.preview:[]);if(pts.length>1){const o=offsetPts(pts,PAIRD);s+=`<polyline points="${[draft.pair.start].concat(o.slice(1)).map(p=>p.x+','+p.y).join(' ')}" fill="none" stroke="${NETS[draft.pair.net].color}" stroke-width="2" opacity=".6" pointer-events="none"/>`}}
   if(draft){const n=NETS[draft.net];const pts=draft.pts.concat(draft.preview?draft.preview:[]);s+=`<polyline points="${pts.map(p=>p.x+','+p.y).join(' ')}" fill="none" stroke="${n.color}" stroke-width="${n.w}" stroke-dasharray="${n.dash}" stroke-linejoin="round" opacity=".85" pointer-events="none"/>`;
     if(draft.preview&&draft.preview.length){const a=draft.pts[draft.pts.length-1],b=draft.preview[draft.preview.length-1];const l=dist(a,b);let t=fmt(l)+' m';
@@ -580,6 +627,7 @@ function hintFor(){
   if(step==='plan')return tool==='movePlan'?'Faites glisser le plan pour le recaler. <span class="kbd">Échap</span> pour terminer.':'Importez le plan du niveau (image ou PDF), puis réglez son opacité.';
   if(step==='echelle')return calib?(calib.pts.length<2?'Cliquez le '+(calib.pts.length?'second':'premier')+' point d’une cote connue.':'Saisissez la longueur réelle à droite.'):'Lancez l’étalonnage à droite.';
   if(tool==='place')return `Cliquez pour poser · <span class="kbd">R</span> pivoter · <span class="kbd">M</span> miroir · <span class="kbd">Échap</span> terminer`;
+  if(tool==='zone')return 'Cliquez sur le plan pour poser une zone d’impression (format et échelle se règlent à droite). Échap pour annuler.';
   if(tool==='pipe'&&pairMode&&!draft)return 'Mode paire : cliquez un départ de nourrice, tracez le trajet, puis cliquez l’appareil (EF et EC sont posés ensemble).';
   if(tool==='pipe')return draft?`Cliquez pour ajouter un coude · cliquez un point de raccordement pour finir · <span class="kbd">Entrée</span>/double-clic fin libre · <span class="kbd">⌫</span> annuler le dernier point · <span class="kbd">Maj</span> angle libre`:`Cliquez un point de raccordement d’appareil pour démarrer (le réseau est choisi automatiquement)`;
   return `Glissez pour déplacer · <span class="kbd">R</span> pivoter · <span class="kbd">M</span> miroir · <span class="kbd">Suppr</span> effacer · molette = zoom · glisser le fond = déplacer la vue`;
@@ -759,11 +807,14 @@ function onDown(e){
   if(step==='echelle'){if(calib&&calib.pts.length<2){calib.pts.push(p);renderWorld();renderRight();setHint(hintFor())}else drag={type:'pan',sx:e.clientX,sy:e.clientY,tx:view.tx,ty:view.ty};return}
   if(step==='plan'){const L=levelOf(LV);if(tool==='movePlan'&&L.plan){pushUndo();drag={type:'plan',sx:p.x,sy:p.y,ox:L.plan.ox||0,oy:L.plan.oy||0}}else drag={type:'pan',sx:e.clientX,sy:e.clientY,tx:view.tx,ty:view.ty};return}
   if(tool==='place'){placeItem(p);return}
+  if(tool==='zone'){addZone(p);return}
   if(tool==='pipe'){pipeClick(p,e);return}
   const t=e.target;
   if(t.dataset&&t.dataset.port){tool='pipe';draft=null;renderLeft();pipeClick(p,e);return}
   const vt=t.closest&&t.closest('[data-vtx]');
   if(vt&&sel&&sel.kind==='pipe'){pushUndo();drag={type:'vtx',i:+vt.dataset.vtx,moved:false};return}
+  const zg=t.closest&&t.closest('[data-zone]');
+  if(zg){const z=PJ.zones.find(q=>q.id===zg.dataset.zone);sel={kind:'zone',id:z.id};renderProps();drag={type:'zone',z,dx:p.x-z.cx,dy:p.y-z.cy,moved:false,snap:snap()};renderWorld();return}
   const ig=t.closest&&t.closest('[data-item]');
   if(ig){const it=PJ.items.find(i=>i.id===ig.dataset.item);sel={kind:'item',id:it.id};renderProps();drag={type:'item',it,dx:p.x-it.x,dy:p.y-it.y,moved:false,snap:snap()};renderWorld();return}
   const pg=t.closest&&t.closest('[data-pipe]');
@@ -777,6 +828,7 @@ function onMove(e){
     if(drag.type==='pan'){const dx=e.clientX-drag.sx,dy=e.clientY-drag.sy;if(Math.abs(dx)+Math.abs(dy)>3)drag.click=false;view.tx=drag.tx+dx;view.ty=drag.ty+dy;renderWorld();return}
     if(drag.type==='item'){drag.it.x=p.x-drag.dx;drag.it.y=p.y-drag.dy;drag.moved=true;syncPipes();renderWorld();return}
     if(drag.type==='vtx'){const pp=PJ.pipes.find(q=>q.id===sel.id);pp.pts[drag.i]={x:p.x,y:p.y};drag.moved=true;syncPipes();renderWorld();return}
+    if(drag.type==='zone'){drag.z.cx=p.x-drag.dx;drag.z.cy=p.y-drag.dy;drag.moved=true;renderWorld();return}
     if(drag.type==='plan'){const L=levelOf(LV);L.plan.ox=drag.ox+(p.x-drag.sx);L.plan.oy=drag.oy+(p.y-drag.sy);renderWorld();return}
   }
   if(tool==='pipe'){
@@ -792,6 +844,7 @@ function onUp(e){
   if(drag.type==='item'&&drag.moved){UNDO.push(drag.snap);REDO=[];if(autoConnect(LV)){syncPipes();renderWorld()}save()}
   if(drag.type==='vtx'){if(!drag.moved)UNDO.pop();else{if(autoConnect(LV))renderWorld();save()}}
   if(drag.type==='plan')save();
+  if(drag.type==='zone'&&drag.moved){UNDO.push(drag.snap);REDO=[];save()}
   if(drag.type==='pan'&&drag.click&&tool==='select'){sel=null;renderProps();renderWorld()}
   drag=null;
 }
@@ -817,7 +870,8 @@ function levelBounds(lid,withPlan=true){
 }
 function delSel(){
   if(!sel)return;pushUndo();
-  if(sel.kind==='item'){PJ.items=PJ.items.filter(i=>i.id!==sel.id);PJ.pipes.forEach(pp=>{['from','to'].forEach(k=>{if(pp[k]&&pp[k].item===sel.id)pp[k]=null})})}
+  if(sel.kind==='zone'){PJ.zones=PJ.zones.filter(z=>z.id!==sel.id)}
+  else if(sel.kind==='item'){PJ.items=PJ.items.filter(i=>i.id!==sel.id);PJ.pipes.forEach(pp=>{['from','to'].forEach(k=>{if(pp[k]&&pp[k].item===sel.id)pp[k]=null})})}
   else{PJ.pipes=PJ.pipes.filter(p=>p.id!==sel.id);PJ.pipes.forEach(pp=>{['from','to'].forEach(k=>{if(pp[k]&&pp[k].pipe===sel.id)pp[k]=null})})}
   sel=null;save();renderProps();renderWorld();
 }
@@ -853,6 +907,7 @@ document.addEventListener('keydown',e=>{
   if(k==='c'){setLayer({all:'alim',alim:'evac',evac:'all'}[layer]);return}
   if(k==='4'){pairMode=true;curNet='EF';layerFor('EF');setTool('pipe')}
   if(k==='f')fitView();
+  if(k==='z'){showZones=true;setTool('zone')}
 });
 document.addEventListener('keyup',e=>{if(e.key===' ')spaceDown=false});
 
@@ -863,7 +918,7 @@ const ICP={back:'M15 6l-6 6 6 6',undo:'M9 14L4 9l5-5M4 9h11a5 5 0 0 1 0 10h-3',r
  gear:'M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1',
  search:'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4',plus:'M12 5v14M5 12h14',imp:'M12 3v12M7 10l5 5 5-5M5 21h14',
  rot:'M20 12a8 8 0 1 1-3-6.2M20 4v5h-5',flip:'M12 3v18M9 7l-5 10h5zM15 7l5 10h-5z',trash:'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13',
- fit:'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5',copy:'M8 8h11v11H8zM5 16V5h11',upload:'M12 15V3M7 8l5-5 5 5M5 21h14'};
+ fit:'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5',frame:'M3 5h18v14H3zM15 5v14M3 15h12',eye:'M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z',copy:'M8 8h11v11H8zM5 16V5h11',upload:'M12 15V3M7 8l5-5 5 5M5 21h14'};
 function IC(n,sz=18){return `<svg class="ic" width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${ICP[n]}"/></svg>`}
 const STEPS=[['plan','Plan'],['echelle','Échelle'],['trace','Tracé'],['metre','Métré']];
 function renderSteps(){$('#steps').innerHTML=STEPS.map(s=>`<button class="${step===s[0]?'cur':''}" onclick="goStep('${s[0]}')">${s[1]}</button>`).join('');$('#pname').textContent=PJ.info.name}
@@ -889,7 +944,10 @@ function renderRail(){
   <div class="rsep"></div>
   <button class="rb ${showLabels?'on':''}" onclick="showLabels=!showLabels;renderRail();renderWorld()" title="Étiquettes des tuyaux">${IC('tag')}</button>
   <button class="rb ${PJ.info.siph!==false?'on':''}" onclick="PJ.info.siph=PJ.info.siph===false;save();renderRail();renderWorld()" title="Repères siphon">${IC('siphon')}</button>
-  <button class="rb ${showUnder?'on':''}" onclick="showUnder=!showUnder;renderRail();renderWorld()" title="Calque du niveau inférieur">${IC('layers')}</button>`;
+  <button class="rb ${showUnder?'on':''}" onclick="showUnder=!showUnder;renderRail();renderWorld()" title="Calque du niveau inférieur">${IC('layers')}</button>
+  <div class="rsep"></div>
+  <button class="rb ${tool==='zone'?'on':''}" onclick="showZones=true;setTool('zone')" title="Nouvelle zone d’impression (Z)">${IC('frame')}</button>
+  <button class="rb ${showZones?'on':''}" onclick="showZones=!showZones;renderRail();renderWorld()" title="Afficher les zones d’impression">${IC('eye')}</button>`;
   const ab=$('#anglebox');
   if(step==='trace'&&tool==='pipe'){ab.classList.remove('hide');
     const opts=curNet==='EV'?[['com','Coudes du commerce'],[0,'Libre']]:[[90,'90°'],[45,'45°'],[0,'Libre']];
@@ -968,7 +1026,19 @@ async function loadPlanFile(f,toScale){
 }
 function renderProps(){
   if(step!=='trace'){return}
-  const el=$('#right');const it=selItem(),pp=selPipe();
+  const el=$('#right');const it=selItem(),pp=selPipe(),zz=selZone();
+  if(zz){const chip=(k,v,l)=>`<button class="${zz[k]===v?'on':''}" style="padding:4px 9px" onclick="setZone('${k}',${typeof v==='string'?"'"+v+"'":v})">${l}</button>`;
+    el.innerHTML=`<div class="ptitle"><h3>${zz.kind==='ens'?'Zone d’ensemble':'Zone d’impression'}</h3></div>
+    <label>Nom (bandeau de la planche)</label><input value="${esc(zz.name)}" oninput="selZone().name=this.value;save();renderWorld()" onchange="setZone('name',this.value.toUpperCase());renderProps()">
+    <label>Format</label><div class="seg">${chip('fmt','A3','A3')}${chip('fmt','A4','A4')}${chip('ori','L','Paysage')}${chip('ori','P','Portrait')}</div>
+    <label>Échelle</label><div class="seg">${SCALES.map(v=>chip('scale',v,'1/'+v)).join('')}</div>
+    <label>Planches</label>
+    <label style="display:flex;gap:6px;align-items:center;color:var(--txt);margin:4px 0"><input type="checkbox" style="width:auto" ${zz.ev!==false?'checked':''} onchange="setZone('ev',this.checked)"> Évacuation</label>
+    <label style="display:flex;gap:6px;align-items:center;color:var(--txt);margin:4px 0"><input type="checkbox" style="width:auto" ${zz.al!==false?'checked':''} onchange="setZone('al',this.checked)"> Alimentation</label>
+    <label>Notes de la planche</label><textarea rows="4" style="font:inherit;border:1px solid var(--line);border-radius:8px;padding:7px 9px;width:100%;resize:vertical" oninput="selZone().notes=this.value;save()">${esc(zz.notes||'')}</textarea>
+    <p class="hint">La partie grisée du cadre sera couverte par le cartouche. Glissez l’étiquette orange pour déplacer la zone.</p>
+    <button class="acc" style="width:100%;margin-top:6px" onclick="exportZone('${zz.id}')">${IC('pdf',16)} Exporter cette zone</button>
+    <button class="dng" style="width:100%;margin-top:8px" onclick="delSel()">${IC('trash',16)} Supprimer la zone</button>`;return}
   if(it){
     const d=DEFS[it.type];
     let h=`<div class="ptitle"><h3>${esc(it.type==='nourrice'?'Nourrice '+(it.net||'EF'):d.name)}</h3></div>`;
@@ -1109,48 +1179,146 @@ function exportCSV(){
 function dl(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
 
 /* ---------- Export PDF (impression A3) ---------- */
-let PDFO={alim:true,evac:true,all:false,metre:true};
-function openPdf(){const n=PJ.levels.filter(l=>itemsL(l.id).length||pipesL(l.id).length||l.plan).length;const cnt=n*(['alim','evac','all'].filter(k=>PDFO[k]).length)+(PDFO.metre?1:0);
-  openModal(`<h2>Exporter le PDF</h2><label>Planches par niveau</label>
-  ${[['alim','Plan d’alimentation (EF + EC)'],['evac','Plan d’évacuation'],['all','Plan d’ensemble'],['metre','Métré']].map(a=>`<label style="display:flex;gap:8px;align-items:center;color:var(--txt);font-size:14px;margin:8px 0"><input type="checkbox" style="width:auto" ${PDFO[a[0]]?'checked':''} onchange="PDFO['${a[0]}']=this.checked;openPdf()"> ${a[1]}</label>`).join('')}
-  <div class="hint">${esc(PJ.levels.map(l=>l.name).join(' + '))} : ${cnt} planche${cnt>1?'s':''} A3. Dans la fenêtre d’impression, choisissez « Enregistrer au format PDF ».</div>
-  <div class="mfoot"><button class="ghost" onclick="closeModal()">Annuler</button><button class="acc" ${cnt?'':'disabled'} onclick="closeModal();printPDF()">Exporter</button></div>`)}
-function printPDF(){
-  const pr=$('#print');const logo=localStorage.getItem('ap_logo');const date=new Date().toLocaleDateString('fr-FR');
-  const lv=PJ.levels.filter(l=>itemsL(l.id).length||pipesL(l.id).length||l.plan);
-  const lays=[['alim','Alimentation'],['evac','Évacuation'],['all','Ensemble']].filter(a=>PDFO[a[0]]);const total=lv.length*lays.length+(PDFO.metre?1:0);let num=0;
-  const areaW=404,areaH=281-46; // mm
-  const cart=(title,scale,num)=>`<div class="cart"><div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.5mm;text-align:center">${logo?`<img src="${logo}" style="max-height:20mm;max-width:44mm">`:''}<b style="font-size:3.4mm">MBENGUE ARCHIBUILDING</b><span style="font-size:2.6mm">70 562 32 06<br>mbenguearchibuilding@gmail.com</span></div>
-    <div><div style="font-size:2.6mm;color:#555">Projet</div><b>${esc(PJ.info.name)}</b><div style="font-size:2.6mm;color:#555;margin-top:2mm">Client</div>${esc(PJ.info.client||'—')}<div style="font-size:2.6mm;color:#555;margin-top:2mm">Lieu</div>${esc(PJ.info.lieu||'—')}</div>
-    <div><div style="font-size:2.6mm;color:#555">Plan</div><b>${esc(title)}</b><div style="font-size:2.6mm;color:#555;margin-top:2mm">Échelle</div>${scale}<div style="font-size:2.6mm;color:#555;margin-top:2mm">Date · Planche</div>${date} · ${num}/${total}</div></div>`;
-  const leg=nets=>`<div class="legp"><b>Légende</b>
-    ${nets.includes('EF')?`<div><svg width="16mm" height="3mm"><line x1="0" y1="50%" x2="100%" y2="50%" stroke="${NETS.EF.color}" stroke-width="2"/></svg> Eau froide — ${esc(PJ.info.mat||'PER')}</div>
-    <div><svg width="16mm" height="3mm"><line x1="0" y1="50%" x2="100%" y2="50%" stroke="${NETS.EC.color}" stroke-width="2"/></svg> Eau chaude — ${esc(PJ.info.mat||'PER')}</div>`:''}
-    ${nets.includes('EV')?`<div><svg width="16mm" height="3mm"><line x1="0" y1="50%" x2="100%" y2="50%" stroke="${NETS.EV.color}" stroke-width="3" stroke-dasharray="6 3"/></svg> Évacuation EU/EV — PVC (flèche = sens d’écoulement)</div>
-    <div><svg width="16mm" height="4mm" viewBox="0 0 40 10"><circle cx="8" cy="5" r="4" fill="#F1EFE8" stroke="#444" stroke-width="1.5"/><rect x="22" y="1" width="8" height="8" fill="#fff" stroke="#333"/></svg> Chute · Regard</div>`:''}</div>`;
-  let h='';
-  lv.forEach((l,i)=>lays.forEach(([lk,lname])=>{num++;const nets=LAYERN[lk],PP=pipesL(l.id).filter(p=>nets.includes(p.net));
-    const b=levelBounds(l.id,!!l.plan);
-    const scales=[20,25,50,75,100,125,150,200,250,500];
-    const s=scales.find(s=>b.w*1000/s<=areaW&&b.h*1000/s<=areaH)||500;
-    const wmm=b.w*1000/s,hmm=b.h*1000/s,kp=wmm/b.w*3.78; // px par m à l'impression
-    let svg=`<svg xmlns="${SVGNS}" width="${wmm}mm" height="${hmm}mm" viewBox="${b.x} ${b.y} ${b.w} ${b.h}" style="overflow:visible">`;
-    if(l.plan){const p=l.plan;svg+=`<image href="${p.src}" x="${p.ox||0}" y="${p.oy||0}" width="${p.w/p.ppm}" height="${p.h/p.ppm}" opacity="${p.op??.6}" preserveAspectRatio="none"/>`}
-    svg+=`<g style="--x:0">`;
-    itemsL(l.id).forEach(it=>svg+=itemSVG(it));
-    PP.forEach(pp=>svg+=pipeSVG(pp,{print:true}));svg+=arrowsSVG(PP,1.8*s/1000);
-    const fsP=2.3*s/1000;svg+=labelsSVG(PP,itemsL(l.id),fsP);if(PJ.info.siph!==false&&nets.includes('EV'))svg+=siphSVG(itemsL(l.id),1.5*s/1000);
-    {const pl=[];itemsL(l.id).forEach(it=>svg+=itemLabel(it,2.6*s/1000,pl,1.6*s/1000))}
-    itemsL(l.id).forEach(it=>svg+=portsSVG(it,{print:true,k:kp,nets}));
-    svg+='</g></svg>';
-    svg=svg.replace(/<(polyline|path|rect|circle|ellipse|line)([^>]*?)(\/?)>/g,(m0,t,a,c)=>`<${t}${a} vector-effect="non-scaling-stroke"${c}>`);
-    h+=`<div class="pp"><div class="plan">${svg}</div>${leg(nets)}${cart('Plomberie — '+lname+' — '+l.name,'1/'+s,num)}</div>`;
-  }));
-  if(PDFO.metre){num++;h+=`<div class="pp"><div style="position:absolute;left:0;top:0;right:0;bottom:44mm;overflow:hidden"><div style="font-size:5mm;font-weight:bold;margin-bottom:4mm">Métré plomberie — ${esc(PJ.info.name)}</div>${metreHTML(true)}</div>${cart('Métré plomberie','—',num)}</div>`}
-  pr.innerHTML=h;
-  const imgs=[...pr.querySelectorAll('img,image')];
-  setTimeout(()=>window.print(),imgs.length?400:50);
+/* ---------- Export dossier ---------- */
+let KV={};
+function kvGet(k){return new Promise(res=>{try{const t=DB.transaction('kv').objectStore('kv').get(k);t.onsuccess=()=>res(t.result?t.result.v:null);t.onerror=()=>res(null)}catch(e){res(null)}})}
+function kvPut(k,v){return new Promise(res=>{const t=DB.transaction('kv','readwrite');t.objectStore('kv').put({k,v});t.oncomplete=()=>res()})}
+function drafter(){try{return Object.assign({nom:'MBENGUE ARCHIBUILDING',mail:'mbenguearchibuilding@gmail.com',tel:'70 562 32 06'},JSON.parse(localStorage.getItem('ap_drafter')||'{}'))}catch(e){return{nom:'MBENGUE ARCHIBUILDING',mail:'mbenguearchibuilding@gmail.com',tel:'70 562 32 06'}}}
+const NAVY_T='#0C447C';
+function roundPath(pts,r){if(pts.length<3)return 'M'+pts.map(p=>p.x+' '+p.y).join(' L');let d=`M${pts[0].x} ${pts[0].y}`;
+  for(let i=1;i<pts.length-1;i++){const a=pts[i-1],b=pts[i],c=pts[i+1],l1=dist(a,b),l2=dist(b,c),rr=Math.min(r,l1/2,l2/2);
+    const p1={x:b.x+(a.x-b.x)/l1*rr,y:b.y+(a.y-b.y)/l1*rr},p2={x:b.x+(c.x-b.x)/l2*rr,y:b.y+(c.y-b.y)/l2*rr};d+=` L${p1.x} ${p1.y} Q${b.x} ${b.y} ${p2.x} ${p2.y}`}
+  const z=pts[pts.length-1];return d+` L${z.x} ${z.y}`}
+const nse=str=>str.replace(/<(polyline|path|rect|circle|ellipse|line)(?![^>]*vector-effect)([^>]*?)(\/?)>/g,(m0,t,a,c)=>`<${t}${a} vector-effect="non-scaling-stroke"${c}>`);
+function exItem(it,M){const d=DEFS[it.type],sz=sizeOf(it),sc=scaleOf(it);
+  const tr=`translate(${it.x} ${it.y}) rotate(${it.rot||0}) scale(${(it.mir?-1:1)*sc.sx} ${sc.sy})`;
+  if(it.type==='nourrice'){const n=it.n||4,w=.05*n+.05,N=NETS[it.net||'EF'];let g=`<g transform="${tr}"><rect x="${-w/2}" y="-.025" width="${w}" height=".05" fill="${N.color}"/>`;
+    for(let i=0;i<n;i++){const x=-(n-1)*.025+i*.05;g+=`<rect x="${x-.012}" y=".025" width=".024" height=".03" fill="${N.color}"/>`}
+    g+=`<rect x="${-w/2-.03}" y="-.008" width=".03" height=".016" fill="${N.color}"/></g>`;return g}
+  if(it.type==='chauffe'){const r=sz.w/2;return `<circle cx="${it.x}" cy="${it.y}" r="${r}" fill="#fff" stroke="${NAVY_T}" stroke-width="${M(.35)}"/><text x="${it.x}" y="${it.y-r*.05}" font-size="${r*.62}" font-weight="bold" fill="${NAVY_T}" text-anchor="middle" font-family="Arial">CE</text><text x="${it.x}" y="${it.y+r*.5}" font-size="${r*.36}" font-weight="bold" fill="${NAVY_T}" text-anchor="middle" font-family="Arial">${it.cap||100} L</text>`}
+  if(it.type==='regard'||it.type==='regardsiph'){const f=footAABB(it);let g=`<g opacity=".95">${nse(itemSVG(it))}</g>`;g+=`<rect x="${f.x0-M(1.5)}" y="${f.y0-M(1.5)}" width="${f.x1-f.x0+M(3)}" height="${f.y1-f.y0+M(3)}" fill="none" stroke="#2C2C2A" stroke-width="${M(.25)}"/>`;
+    g+=`<text x="${f.x1+M(3)}" y="${f.y0+M(3)}" font-size="${M(3.2)}" font-weight="bold" fill="#111" font-family="Arial">${esc(it.label||'R')}</text><text x="${f.x1+M(3)}" y="${f.y0+M(6.2)}" font-size="${M(2.3)}" font-weight="bold" fill="#111" font-family="Arial">${Math.round(sz.w*100)} x ${Math.round(sz.h*100)}</text>`;return g}
+  if(['fosse','puisard','cuve','compteur'].includes(it.type)){return nse(itemSVG(it))+itemLabel(it,0,null,M(2.4))}
+  return `<g opacity=".85">${nse(itemSVG(it))}</g>`}
+function exPipes(pipes,M,nets){let g='',over='';const tx=[];
+  // alimentation : PER souple
+  pipes.filter(p=>p.net!=='EV'&&nets.includes(p.net)).forEach(pp=>{const pe=pmat(pp)==='PEHD';g+=`<path d="${roundPath(pp.pts,pe?.05:.25)}" fill="none" stroke="${NETS[pp.net].color}" stroke-width="${M(pe?.7:.4)}" stroke-linecap="round" stroke-linejoin="round"/>`;
+    tx.push({pp,t:`${pmat(pp)} ø ${pp.dia}`,fs:M(2),col:NAVY_T,off:M(1.6)})});
+  // évacuation : double trait + raccords
+  const ev=pipes.filter(p=>p.net==='EV'&&nets.includes('EV'));
+  ev.forEach(pp=>{const w=Math.max(M(1.3),pp.dia/1000),d='M'+pp.pts.map(p=>p.x+' '+p.y).join(' L');
+    g+=`<path d="${d}" fill="none" stroke="#185FA5" stroke-width="${w}" stroke-linejoin="miter" stroke-linecap="butt"/><path d="${d}" fill="none" stroke="#DCEBFA" stroke-width="${w-M(.45)}" stroke-linejoin="miter" stroke-linecap="butt"/><path d="${d}" fill="none" stroke="#3C6FB0" stroke-width="${M(.12)}" stroke-dasharray="${M(1.2)} ${M(.8)}"/>`;
+    const coll=(v,u)=>{const l=Math.hypot(u.x,u.y)||1,ux=u.x/l,uy=u.y/l,L=Math.min(M(2.4),w*1.4),a={x:v.x+ux*L*.15,y:v.y+uy*L*.15},b={x:v.x+ux*L,y:v.y+uy*L};
+      over+=`<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="#0F6E56" stroke-width="${w*1.3}"/><line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="#9FE1CB" stroke-width="${w*1.3-M(.35)}"/>`};
+    for(let i=1;i<pp.pts.length-1;i++){const v=pp.pts[i],a=pp.pts[i-1],c=pp.pts[i+1];coll(v,{x:a.x-v.x,y:a.y-v.y});coll(v,{x:c.x-v.x,y:c.y-v.y});over+=`<circle cx="${v.x}" cy="${v.y}" r="${w*.62}" fill="#9FE1CB" stroke="#0F6E56" stroke-width="${M(.18)}"/>`}
+    ['from','to'].forEach(k=>{const r=pp[k];const end=k==='from'?pp.pts[0]:pp.pts[pp.pts.length-1],nb=k==='from'?pp.pts[1]:pp.pts[pp.pts.length-2];
+      if(r&&r.pipe)coll(end,{x:nb.x-end.x,y:nb.y-end.y});
+      if(r&&r.item){const it=PJ.items.find(i=>i.id===r.item);if(it&&!DEFS[it.type].riser&&!['regard','regardsiph','fosse','puisard'].includes(it.type))over+=`<circle cx="${end.x}" cy="${end.y}" r="${w*.55}" fill="#F09595" stroke="#A32D2D" stroke-width="${M(.15)}"/>`}});
+    tx.push({pp,t:`PVC ${pp.dia}`,fs:M(2.3),col:NAVY_T,off:w/2+M(1.8),ev:true,w})});
+  return{g,over,tx}}
+function exLabels(tx,items,M){const obs=items.map(it=>footAABB(it,M(.5))),pl=[];let o='';
+  const hit=r=>obs.concat(pl).some(q=>r.x0<q.x1&&r.x1>q.x0&&r.y0<q.y1&&r.y1>q.y0);
+  tx.forEach(L=>{const pp=L.pp,fp=L.ev?flowPts(pp):pp.pts;const segs=[];for(let i=1;i<fp.length;i++)segs.push({a:fp[i-1],b:fp[i],l:dist(fp[i-1],fp[i])});segs.sort((x,y)=>y.l-x.l);
+    const tw=L.t.length*L.fs*.58,th=L.fs*1.2;let done=false;
+    for(const s of segs){if(done||s.l<tw*1.15)continue;const ux=(s.b.x-s.a.x)/s.l,uy=(s.b.y-s.a.y)/s.l;let an=Math.atan2(uy,ux)*180/Math.PI;const flip=an>90.01||an<-89.99;if(flip)an+=an>0?-180:180;
+      const ar=an*Math.PI/180,c=Math.abs(Math.cos(ar)),si=Math.abs(Math.sin(ar)),bw=tw*c+th*si,bh=tw*si+th*c;
+      for(const t0 of [.5,.35,.65])for(const sd of [-1,1]){const nx=-uy*sd,ny=ux*sd,cx=s.a.x+ux*s.l*t0+nx*L.off,cy=s.a.y+uy*s.l*t0+ny*L.off,r={x0:cx-bw/2,y0:cy-bh/2,x1:cx+bw/2,y1:cy+bh/2};
+        if(done||hit(r))continue;pl.push(r);done=true;
+        o+=`<text transform="translate(${cx} ${cy}) rotate(${an})" y="${L.fs*.35}" font-size="${L.fs}" font-weight="bold" fill="${L.col}" text-anchor="middle" font-family="Arial">${esc(L.t)}</text>`;
+        if(L.ev){const ax=s.a.x+ux*s.l*(t0+(t0<.6?.22:-.22)),ay=s.a.y+uy*s.l*(t0+(t0<.6?.22:-.22)),z=Math.min(L.w*.42,M(1.4));
+          o+=`<path d="M${ax+ux*z*1.6} ${ay+uy*z*1.6} L${ax-ux*z-uy*z} ${ay-uy*z+ux*z} L${ax-ux*z+uy*z} ${ay-uy*z-ux*z}Z" fill="${NAVY_T}"/>`;
+          const sx=ax+nx*L.off,sy=ay+ny*L.off;o+=`<text transform="translate(${sx} ${sy}) rotate(${an})" y="${L.fs*.3}" font-size="${L.fs*.75}" fill="${L.col}" text-anchor="middle" font-family="Arial">${String(pp.slope??2).replace('.',',')}%</text>`}}}
+  });return o}
+function planSVG(z,nets){const g=zWorld(z),M=mm=>mm*(z.scale/1000),L=levelOf(z.lv),items=itemsL(z.lv),pipes=pipesL(z.lv);
+  const vb=`${g.x0} ${g.y0} ${g.pw} ${g.ph}`,cid='c'+z.id+nets.join('');let s=`<svg xmlns="${SVGNS}" width="${g.L.pw}mm" height="${g.L.ph}mm" viewBox="${vb}"><defs><clipPath id="${cid}"><rect x="${g.x0}" y="${g.y0}" width="${g.pw}" height="${g.ph}"/></clipPath></defs><g clip-path="url(#${cid})">`;
+  if(L.plan&&L.plan.src){const p=L.plan;s+=`<image href="${p.src}" x="${p.ox||0}" y="${p.oy||0}" width="${p.w/p.ppm}" height="${p.h/p.ppm}" opacity=".5" preserveAspectRatio="none" style="filter:grayscale(1)"/>`}
+  const P=exPipes(pipes,M,nets);
+  items.forEach(it=>{if(it.type==='nourrice'&&!nets.includes(it.net||'EF'))return;if(it.type==='chauffe'&&!nets.includes('EC')&&!nets.includes('EF'))return;s+=exItem(it,M)});
+  s+=P.g+P.over+exLabels(P.tx,items,M);
+  s+='</g></svg>';return s}
+function legendHTML(nets,lid){const its=itemsL(lid),has=t=>its.some(i=>i.type===t),row=(sym,t)=>`<div class="lg"><span>${sym}</span>${t}</div>`;let h='';
+  if(nets.includes('EV')){h+=row(`<svg width="14mm" height="4mm"><rect x="0" y="1mm" width="14mm" height="2mm" fill="#DCEBFA" stroke="#185FA5" stroke-width=".8"/></svg>`,'Évacuation PVC');
+    h+=row(`<svg width="14mm" height="4mm"><rect x="5mm" y=".5mm" width="4mm" height="3mm" fill="#9FE1CB" stroke="#0F6E56" stroke-width=".6"/></svg>`,'Raccords (coudes, culottes)');
+    h+=row(`<svg width="14mm" height="4mm"><path d="M3mm 2mm" /><polygon points="12,8 20,4 20,12" fill="${NAVY_T}" transform="scale(1)"/></svg>`,'Sens de la pente');
+    h+=row(`<svg width="14mm" height="5mm"><rect x="4.5mm" y=".3mm" width="4.4mm" height="4.4mm" fill="#fff" stroke="#2C2C2A" stroke-width=".8"/><line x1="4.5mm" y1=".3mm" x2="8.9mm" y2="4.7mm" stroke="#2C2C2A" stroke-width=".5"/><line x1="8.9mm" y1=".3mm" x2="4.5mm" y2="4.7mm" stroke="#2C2C2A" stroke-width=".5"/></svg>`,'Regard');
+    if(has('chute'))h+=row(`<svg width="14mm" height="4mm"><circle cx="7mm" cy="2mm" r="1.6mm" fill="#F1EFE8" stroke="#444" stroke-width="1"/></svg>`,'Chute EU/EV')}
+  if(nets.includes('EF')){h+=row(`<svg width="14mm" height="4mm"><line x1="0" y1="2mm" x2="14mm" y2="2mm" stroke="#378ADD" stroke-width="1.6"/></svg>`,'Eau froide');
+    h+=row(`<svg width="14mm" height="4mm"><line x1="0" y1="2mm" x2="14mm" y2="2mm" stroke="#E24B4A" stroke-width="1.6"/></svg>`,'Eau chaude');
+    if(has('chauffe'))h+=row(`<svg width="14mm" height="6mm"><circle cx="7mm" cy="3mm" r="2.6mm" fill="#fff" stroke="${NAVY_T}" stroke-width="1"/><text x="7mm" y="4mm" font-size="2.6mm" font-weight="bold" fill="${NAVY_T}" text-anchor="middle" font-family="Arial">CE</text></svg>`,'Chauffe-eau');
+    if(has('nourrice'))h+=row(`<svg width="14mm" height="4mm"><rect x="3mm" y=".8mm" width="8mm" height="1.6mm" fill="#378ADD"/><rect x="4mm" y="2.4mm" width="1mm" height="1mm" fill="#378ADD"/><rect x="6.5mm" y="2.4mm" width="1mm" height="1mm" fill="#378ADD"/><rect x="9mm" y="2.4mm" width="1mm" height="1mm" fill="#378ADD"/></svg>`,'Nourrice');
+    if(has('robinet'))h+=row(`<svg width="14mm" height="4mm"><circle cx="7mm" cy="2mm" r="1.4mm" fill="#fff" stroke="#33393f" stroke-width=".8"/></svg>`,'Robinet de puisage');
+    if(has('compteur'))h+=row(`<svg width="14mm" height="4mm"><rect x="4mm" y=".6mm" width="6mm" height="2.8mm" fill="#E6F1FB" stroke="#378ADD" stroke-width=".8"/></svg>`,'Compteur / arrivée')}
+  return h}
+function diamHTML(z,nets){const g=zWorld(z),inside=pp=>pp.pts.some(p=>p.x>=g.x0&&p.x<=g.x0+g.pw&&p.y>=g.y0&&p.y<=g.y0+g.ph);
+  const ps=pipesL(z.lv).filter(p=>nets.includes(p.net)&&inside(p)),set=new Set();
+  ps.forEach(pp=>set.add(pp.net==='EV'?`PVC ${pp.dia} — pente ${String(pp.slope??2).replace('.',',')} %`:`${pmat(pp)} DIAMETRE ${pp.dia}`));
+  return [...set].sort((a,b)=>a.localeCompare(b,'fr',{numeric:true})).map(t=>`<div>${esc(t)}</div>`).join('')||'<div style="color:#888">—</div>'}
+const PAGEC={};
+function sheetOpen(fmt,ori){const [w,h]=ori==='P'?[FORMATS[fmt][1],FORMATS[fmt][0]]:FORMATS[fmt];const name=fmt.toLowerCase()+(ori==='P'?'p':'l');PAGEC[name]=[w,h];return{w,h,name}}
+function planSheet(z,nets,kindTitle,num,total){const L=zLayout(z),lv=levelOf(z.lv),S=sheetOpen(z.fmt,z.ori),ens=z.kind==='ens';
+  const plan=planSVG(z,nets),title=`PLAN PLOMBERIE ${kindTitle}`;
+  let h=`<div class="sh" style="width:${S.w}mm;height:${S.h}mm;page:${S.name}"><div class="in" style="left:${ZMARG}mm;top:${ZMARG}mm;width:${L.iw}mm;height:${L.ih}mm">`;
+  h+=`<div style="position:absolute;left:0;top:0;width:${L.pw}mm;height:${L.ph}mm;overflow:hidden">${plan}</div>`;
+  if(ens)h+=`<div style="position:absolute;right:4mm;bottom:${L.bh+3}mm;font-size:7mm;font-weight:bold">${esc(lv.name.toUpperCase().replace('RDC','REZ-DE-CHAUSSEE'))}</div>`;
+  if(!ens)h+=`<div class="cside" style="left:${L.pw}mm;width:${L.cw}mm;height:${L.ph}mm"><div class="cb" style="flex:1.2"><div class="ct">LEGENDE</div><div class="cc">${legendHTML(nets,z.lv)}</div></div><div class="cb" style="flex:1"><div class="ct">DIAMETRES ET PENTES</div><div class="cc dm">${diamHTML(z,nets)}</div></div><div class="cb" style="flex:1"><div class="ct">NOTES</div><div class="cc" style="white-space:pre-wrap">${esc(z.notes||'')}</div></div></div>`;
+  h+=`<div class="cband" style="top:${L.ph}mm;height:${L.bh}mm;width:${L.iw}mm"><div class="bl">Éch. 1/${z.scale}<br>${esc(drafter().nom)}</div><div class="bc"><b>${title}</b><span>${esc(ens?'ENSEMBLE':z.name)}</span></div><div class="br"><b>${esc(lv.name.toUpperCase().replace('RDC','REZ-DE-CHAUSSEE'))}</b><span>Planche ${num}/${total}</span></div></div>`;
+  return h+`</div></div>`}
+function flagSVG(){return `<svg width="22mm" height="15mm" viewBox="0 0 30 20"><rect width="10" height="20" fill="#00853F"/><rect x="10" width="10" height="20" fill="#FDEF42"/><rect x="20" width="10" height="20" fill="#E31B23"/><polygon points="15,6 16.2,9.4 19.8,9.4 16.9,11.5 18,15 15,12.9 12,15 13.1,11.5 10.2,9.4 13.8,9.4" fill="#00853F"/></svg>`}
+function coverSheet(){const S=sheetOpen('A4','P'),c=PJ.cover||{},d=drafter(),logo=localStorage.getItem('ap_logo');
+  const t=(c.titre||('PROJET DE CONSTRUCTION — '+PJ.info.name)).toUpperCase();
+  return `<div class="sh" style="width:${S.w}mm;height:${S.h}mm;page:${S.name}"><div class="cov">
+   <div class="cvh">${logo?`<img src="${logo}" style="height:18mm;max-width:26mm;object-fit:contain">`:'<span style="width:22mm"></span>'}<div class="cvr">REPUBLIQUE DU SENEGAL</div>${flagSVG()}</div>
+   <div class="cvt">${esc(t).replace(/\n/g,'<br>')}</div>
+   ${c.adresse?`<div class="cva">Adresse : ${esc(c.adresse)}</div>`:''}
+   <div class="cvp">${c.photo?`<img src="${c.photo}">`:''}</div>
+   <div class="cvpl">PLAN PLOMBERIE</div>
+   <div class="cvmo"><span>MAITRE D'OUVRAGE :</span><b>${esc(c.mo||PJ.info.client||'')}</b></div>
+   <div class="cvd"><span>Dessinateur :</span><b>${esc(d.nom)}</b><span>Mail :</span><b>${esc(d.mail)}</b><span>Tel :</span><b>${esc(d.tel)}</b></div>
+  </div></div>`}
+function tocSheet(sections){const S=sheetOpen('A4','L');
+  return `<div class="sh" style="width:${S.w}mm;height:${S.h}mm;page:${S.name}"><div class="toc"><h1>PLAN DE PLOMBERIE</h1><ol>${sections.map(s=>`<li><b>${esc(s.t)}</b>${s.items.length?`<div class="ti">${s.items.map(i=>`<div><span>${esc(i.t)}</span><span class="dots"></span><span>p. ${i.p}</span></div>`).join('')}</div>`:''}</li>`).join('')}</ol></div></div>`}
+function interSheet(n,t){const S=sheetOpen('A4','L');return `<div class="sh" style="width:${S.w}mm;height:${S.h}mm;page:${S.name}"><div class="inter">${n}. ${esc(t)}</div></div>`}
+function metreSheet(num,total){const S=sheetOpen('A3','L');return `<div class="sh" style="width:${S.w}mm;height:${S.h}mm;page:${S.name}"><div class="in" style="left:${ZMARG}mm;top:${ZMARG}mm;width:${S.w-2*ZMARG}mm;height:${S.h-2*ZMARG}mm;padding:4mm;box-sizing:border-box"><div style="font-size:5mm;font-weight:bold;margin-bottom:4mm">MÉTRÉ PLOMBERIE — ${esc(PJ.info.name.toUpperCase())}</div>${metreHTML(true)}<div style="position:absolute;right:4mm;bottom:3mm;font-size:3mm">Planche ${num}/${total}</div></div></div>`}
+function annexSheet(a,num,total){const S=sheetOpen('A3','L');return `<div class="sh" style="width:${S.w}mm;height:${S.h}mm;page:${S.name}"><div class="in" style="left:${ZMARG}mm;top:${ZMARG}mm;width:${S.w-2*ZMARG}mm;height:${S.h-2*ZMARG}mm"><img src="${a.src}" style="position:absolute;left:2mm;top:2mm;width:calc(100% - 4mm);height:calc(100% - 16mm);object-fit:contain"><div class="cband" style="top:${S.h-2*ZMARG-12}mm;height:12mm;width:100%"><div class="bl"></div><div class="bc"><b>${esc((a.name||'Annexe').toUpperCase())}</b></div><div class="br"><span>Planche ${num}/${total}</span></div></div></div></div>`}
+/* fenêtre d'export */
+function defSel(){return{mode:'full',ev:true,al:true,cover:true,ens:true,metre:true,annex:true,lv:{},zones:{}}}
+function curSel(){PJ.exportSel=PJ.exportSel||defSel();return PJ.exportSel}
+function exportPlan(sel,annexes){const L=[];const full=sel.mode==='full';
+  const nets=[];if(full||sel.ev)nets.push(['EV','EVACUATION','Le plan d’évacuation','ev']);if(full||sel.al)nets.push(['AL','ALIMENTATION','Le plan d’alimentation','al']);
+  nets.forEach(([nk,title,inter,flag])=>{const sh=[];PJ.levels.forEach(l=>{if(!full&&sel.lv[l.id]===false)return;
+      zonesL(l.id).slice().sort((a,b)=>(b.kind==='ens')-(a.kind==='ens')).forEach(z=>{if(z.kind==='ens'){if(!(full||sel.ens))return}else{if(!full&&!sel.zones[z.id])return;if(z[flag]===false)return}sh.push({z,nets:nk==='EV'?['EV']:['EF','EC'],title})})});
+    if(sh.length)L.push({sec:inter,sheets:sh})});
+  return{secs:L,metre:full||sel.metre,annex:(full||sel.annex)&&annexes.length,cover:full||sel.cover}}
+async function openExport(preset){ensureEns();const annexes=(await kvGet('annexes'))||[];if(preset)PJ.exportSel=preset;const sel=curSel(),full=sel.mode==='full';
+  const pl=exportPlan(sel,annexes),nPlans=pl.secs.reduce((t,s)=>t+s.sheets.length,0),n=nPlans+(pl.metre?1:0)+(pl.annex?annexes.length:0);
+  const cb=(path,on,lbl,dis)=>`<label style="display:flex;gap:7px;align-items:center;color:var(--txt);font-size:13.5px;margin:5px 0"><input type="checkbox" style="width:auto" ${on?'checked':''} ${dis?'disabled':''} onchange="setSel('${path}',this.checked)"> ${lbl}</label>`;
+  let lvH='';PJ.levels.forEach(l=>{const zs=zonesL(l.id).filter(z=>z.kind!=='ens');if(!zs.length&&!zonesL(l.id).length)return;const lon=sel.lv[l.id]!==false;
+    lvH+=cb('lv.'+l.id,full||lon,`<b>${esc(l.name)}</b>`,full);zs.forEach(z=>lvH+=`<div style="padding-left:20px">${cb('zones.'+z.id,full||(lon&&sel.zones[z.id]),esc(z.name),full||!lon)}</div>`)});
+  if(!lvH)lvH='<div class="hint">Aucune zone de détail. Posez des zones d’impression avec l’outil Zone (Z).</div>';
+  openModal(`<h2>Exporter le dossier</h2><div class="seg" style="margin-bottom:12px"><button class="${full?'on':''}" onclick="setSel('mode','full')">Dossier complet</button><button class="${!full?'on':''}" onclick="setSel('mode','sel')">Sélection</button></div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px"><div><label>Réseaux</label>${cb('ev',full||sel.ev,'Évacuation',full)}${cb('al',full||sel.al,'Alimentation',full)}
+  <label>Pièces du dossier</label>${cb('cover',full||sel.cover,'Page de garde + sommaire',full)}${cb('ens',full||sel.ens,'Plans d’ensemble',full)}${cb('metre',full||sel.metre,'Métré',full)}${cb('annex',full||sel.annex,`Annexes (${annexes.length})`,full)}</div>
+  <div><label>Niveaux et zones</label>${lvH}</div></div>
+  <div class="hint" style="margin-top:12px">${n} planche${n>1?'s':''}${pl.cover&&n?' + page de garde et sommaire':''}. Dans la fenêtre d’impression, choisissez « Enregistrer au format PDF » et laissez les marges sur « Aucune ».</div>
+  <div class="mfoot"><button class="ghost" onclick="closeModal()">Annuler</button><button class="acc" ${n?'':'disabled'} onclick="closeModal();buildExport()">Exporter</button></div>`)}
+function setSel(path,v){const s=curSel(),[a,b]=path.split('.');if(b){s[a]=s[a]||{};s[a][b]=v;if(a==='lv'&&v)zonesL(b).forEach(z=>{if(z.kind!=='ens')s.zones[z.id]=s.zones[z.id]!==false})}else s[a]=v;save();openExport()}
+function exportZone(id){const z=PJ.zones.find(q=>q.id===id);const s=defSel();s.mode='sel';s.cover=false;s.ens=false;s.metre=false;s.annex=false;s.ev=z.ev!==false;s.al=z.al!==false;PJ.levels.forEach(l=>s.lv[l.id]=l.id===z.lv);s.zones[id]=true;openExport(s)}
+async function buildExport(){const annexes=(await kvGet('annexes'))||[],sel=curSel(),pl=exportPlan(sel,annexes);
+  const total=pl.secs.reduce((t,s)=>t+s.sheets.length,0)+(pl.metre?1:0)+(pl.annex?annexes.length:0);
+  // numérotation des pages pour le sommaire
+  let page=pl.cover?2:0,num=0;const toc=[];let secN=0;const body=[];
+  pl.secs.forEach(sec=>{secN++;page++;const items=[];body.push(interSheet(secN,sec.sec.replace(/^Le /,'Le ')));
+    sec.sheets.forEach(x=>{page++;num++;const lv=levelOf(x.z.lv);items.push({t:(x.z.kind==='ens'?'Ensemble':x.z.name)+' — '+lv.name,p:page});body.push(planSheet(x.z,x.nets,x.title==='EVACUATION'?"D'EVACUATION":"D'ALIMENTATION",num,total))});
+    toc.push({t:sec.sec.replace(/^Le /,'Plan ').replace('Plan plan','Plan'),items})});
+  if(pl.metre){secN++;page++;num++;toc.push({t:'Métré',items:[{t:'Métré plomberie',p:page}]});body.push(metreSheet(num,total))}
+  if(pl.annex){secN++;page++;body.push(interSheet(secN,'Schémas de branchement et détails types'));const items=[];annexes.forEach(a=>{page++;num++;items.push({t:a.name||'Annexe',p:page});body.push(annexSheet(a,num,total))});toc.push({t:'Schémas de branchement et détails types',items})}
+  let h='';if(pl.cover)h+=coverSheet()+tocSheet(toc);h+=body.join('');
+  const css=Object.entries(PAGEC).map(([n,[w,hh]])=>`@page ${n}{size:${w}mm ${hh}mm;margin:0}`).join('');
+  $('#printcss').textContent=css;$('#print').innerHTML=h;
+  const imgs=[...$('#print').querySelectorAll('img')];await Promise.all(imgs.map(i=>i.complete?1:new Promise(r=>{i.onload=i.onerror=r})));
+  setTimeout(()=>window.print(),300);
 }
+function openPdf(){openExport()}
 
 /* ---------- Projet ---------- */
 function renderProjet(){
@@ -1163,9 +1331,17 @@ function renderProjet(){
     ${PJ.levels.map((l,ix)=>`<tr><td><input value="${esc(l.name)}" onchange="levelOf('${l.id}').name=this.value;save();renderLevels()"></td><td class="n" style="width:150px"><input type="number" step="0.05" min="2" value="${l.h}" style="text-align:right" onchange="levelOf('${l.id}').h=+this.value;save();renderProjet()"></td><td class="n">${fmt(el[l.id])} m</td><td style="width:40px">${PJ.levels.length>1?`<button class="dng" title="Supprimer le niveau" onclick="delLevel('${l.id}')">✕</button>`:''}</td></tr>`).join('')}
     </tbody></table><div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap"><button onclick="addLevel()">${IC('plus',15)} Étage</button><button onclick="addLevel('ter')">${IC('plus',15)} Terrasse</button><button onclick="addLevel('ss')">${IC('plus',15)} Sous-sol</button></div>
     <p class="hint">La hauteur d’étage sert à calculer la longueur des chutes et des colonnes montantes.</p></div>
+    <div class="card" style="max-width:760px"><h2>Page de garde</h2>
+    <label>Intitulé du projet (une ligne par retour)</label><textarea rows="3" style="font:inherit;border:1px solid var(--line);border-radius:8px;padding:7px 9px;width:100%" placeholder="PROJET DE CONSTRUCTION&#10;D'UN DUPLEX SIS A&#10;NGUEKHOKH" onchange="cov('titre',this.value)">${esc((PJ.cover||{}).titre||'')}</textarea>
+    <div class="row"><div><label>Adresse</label><input value="${esc((PJ.cover||{}).adresse||'')}" placeholder="Lotissement école 4 / lot 071B et 073B" onchange="cov('adresse',this.value)"></div><div><label>Maître d’ouvrage</label><input value="${esc((PJ.cover||{}).mo||PJ.info.client||'')}" onchange="cov('mo',this.value)"></div></div>
+    <label>Perspective / photo du projet</label><div style="display:flex;gap:10px;align-items:center">${(PJ.cover||{}).photo?`<img src="${PJ.cover.photo}" style="height:70px;border-radius:6px;border:1px solid var(--line)">`:'<span class="hint">Aucune image</span>'}<button onclick="$('#covIn').click()">${(PJ.cover||{}).photo?'Changer':'Choisir une image'}</button>${(PJ.cover||{}).photo?`<button class="dng" onclick="cov('photo',null);renderProjet()">Retirer</button>`:''}<input type="file" id="covIn" accept="image/*" class="hide" onchange="loadCover(this)"></div>
+    <p class="hint">Logo, dessinateur, mail et téléphone se règlent dans Paramètres (écran d’accueil).</p></div>
     <div class="card" style="max-width:760px"><h2>Fichier</h2><p class="hint">Le projet est enregistré automatiquement sur cet appareil. Exportez-le pour le sauvegarder ou l’ouvrir sur un autre ordinateur.</p>
     <div style="display:flex;gap:8px"><button onclick="exportJSON()">Exporter le projet</button><button onclick="dupProject()">Dupliquer</button></div></div>`;
 }
+function cov(k,v){PJ.cover=PJ.cover||{};PJ.cover[k]=v;save()}
+function imgToData(f,max){return new Promise(res=>{const r=new FileReader();r.onload=()=>{const img=new Image();img.onload=()=>{const c=document.createElement('canvas'),k=Math.min(1,max/Math.max(img.width,img.height));c.width=img.width*k;c.height=img.height*k;c.getContext('2d').drawImage(img,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.88))};img.src=r.result};r.readAsDataURL(f)})}
+async function loadCover(inp){const f=inp.files[0];if(!f)return;cov('photo',await imgToData(f,2000));inp.value='';renderProjet()}
 function addLevel(kind){pushUndo();const lv={id:uid(),h:3,plan:null};
   if(kind==='ss'){lv.name='Sous-sol';PJ.levels.unshift(lv)}
   else if(kind==='ter'){lv.name='Terrasse';lv.h=1;PJ.levels.push(lv)}
@@ -1230,10 +1406,28 @@ function openSettings(){const lg=localStorage.getItem('ap_logo'),df=Object.keys(
   openModal(`<h2>Paramètres</h2>
   <label>Logo du cartouche (plans PDF)</label>
   <div style="display:flex;gap:10px;align-items:center">${lg?`<img src="${lg}" style="height:48px;border:1px solid var(--line);border-radius:6px;padding:3px">`:'<span class="hint">Aucun logo</span>'}<button onclick="$('#logoIn').click()">${lg?'Changer':'Choisir le logo'}</button>${lg?`<button class="dng" onclick="setLogo(null)">Retirer</button>`:''}<input type="file" id="logoIn" accept="image/*" class="hide" onchange="loadLogo(this)"></div>
+  <label>Dessinateur (page de garde)</label>
+  <div class="row"><input value="${esc(drafter().nom)}" onchange="setDrafter('nom',this.value)"><input value="${esc(drafter().tel)}" onchange="setDrafter('tel',this.value)"></div>
+  <input style="margin-top:6px" value="${esc(drafter().mail)}" onchange="setDrafter('mail',this.value)">
+  <label>Annexes du dossier (schémas de branchement, détails types)</label><div id="annexList" class="hint">Chargement…</div>
+  <button style="margin-top:6px" onclick="$('#annexIn').click()">${IC('plus',15)} Ajouter (image ou PDF)</button><input type="file" id="annexIn" accept="image/*,application/pdf" multiple class="hide" onchange="addAnnex(this)">
   <label>Tailles d’appareils par défaut</label><div class="hint">${df?df+' type'+(df>1?'s':'')+' réglé'+(df>1?'s':'')+'.':'Aucune taille personnalisée.'} Elles se règlent depuis le panneau d’un appareil.</div>
   ${df?`<button style="margin-top:6px" onclick="localStorage.removeItem('ap_defaults');openSettings()">Revenir aux tailles standard</button>`:''}
   <label>Orientation mémorisée à la pose</label><button onclick="localStorage.removeItem('ap_orient');ghostMem={};this.textContent='Réinitialisée'">Réinitialiser</button>
-  <div class="mfoot"><button class="pri" onclick="closeModal()">Fermer</button></div>`)}
+  <div class="mfoot"><button class="pri" onclick="closeModal()">Fermer</button></div>`);renderAnnexList()}
+function setDrafter(k,v){const d=drafter();d[k]=v;try{localStorage.setItem('ap_drafter',JSON.stringify(d))}catch(e){}}
+async function renderAnnexList(){const a=(await kvGet('annexes'))||[],el=$('#annexList');if(!el)return;
+  el.innerHTML=a.length?a.map((x,i)=>`<div style="display:flex;gap:8px;align-items:center;margin:5px 0"><img src="${x.src}" style="height:38px;width:54px;object-fit:contain;border:1px solid var(--line);border-radius:4px;background:#fff"><input value="${esc(x.name||'')}" style="flex:1" onchange="renAnnex(${i},this.value)"><button title="Monter" onclick="movAnnex(${i},-1)">↑</button><button class="dng" onclick="delAnnex(${i})">${IC('trash',14)}</button></div>`).join(''):'Aucune annexe. Ajoutez vos schémas de branchement, la fosse septique, le puits perdu…'}
+async function addAnnex(inp){const fs=[...inp.files];inp.value='';const a=(await kvGet('annexes'))||[];$('#annexList').textContent='Import en cours…';
+  for(const f of fs){if(f.type==='application/pdf'||/\.pdf$/i.test(f.name)){
+      if(!window.pdfjsLib){await new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';s.onload=res;s.onerror=rej;document.head.appendChild(s)});pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'}
+      const pdf=await pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise;
+      for(let i=1;i<=pdf.numPages;i++){const pg=await pdf.getPage(i),v0=pg.getViewport({scale:1}),sc=Math.min(3,2600/Math.max(v0.width,v0.height)),vp=pg.getViewport({scale:sc}),c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;const cx=c.getContext('2d');cx.fillStyle='#fff';cx.fillRect(0,0,c.width,c.height);await pg.render({canvasContext:cx,viewport:vp}).promise;a.push({name:f.name.replace(/\.pdf$/i,'')+(pdf.numPages>1?' — p.'+i:''),src:c.toDataURL('image/jpeg',.9)})}}
+    else a.push({name:f.name.replace(/\.[^.]+$/,''),src:await imgToData(f,2600)})}
+  await kvPut('annexes',a);renderAnnexList()}
+async function renAnnex(i,v){const a=(await kvGet('annexes'))||[];if(a[i])a[i].name=v;await kvPut('annexes',a)}
+async function delAnnex(i){const a=(await kvGet('annexes'))||[];a.splice(i,1);await kvPut('annexes',a);renderAnnexList()}
+async function movAnnex(i,d){const a=(await kvGet('annexes'))||[];const j=i+d;if(j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]];await kvPut('annexes',a);renderAnnexList()}
 async function importJSON(inp){const f=inp.files[0];if(!f)return;try{const p=JSON.parse(await f.text());if(!p.levels||!p.items)throw new Error('format');p.id=p.id||uid();await dbPut(p);openProject(p)}catch(e){alert('Ce fichier n’est pas un projet ArchiPlomb.')}inp.value=''}
 function loadLogo(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const img=new Image();img.onload=()=>{const c=document.createElement('canvas'),s=Math.min(1,400/Math.max(img.width,img.height));c.width=img.width*s;c.height=img.height*s;c.getContext('2d').drawImage(img,0,0,c.width,c.height);setLogo(c.toDataURL('image/png'))};img.src=r.result};r.readAsDataURL(f);inp.value=''}
 function setLogo(v){try{if(v)localStorage.setItem('ap_logo',v);else localStorage.removeItem('ap_logo')}catch(e){}openSettings()}
