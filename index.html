@@ -202,8 +202,9 @@ const NETS={
   EC:{name:'Eau chaude',color:'#E24B4A',w:2.2,dash:'',fill:'#FCEBEB',dk:'#A32D2D'},
   EV:{name:'Évacuation',color:'#5F5E5A',w:3.6,dash:'8 4',fill:'#F1EFE8',dk:'#444441'}
 };
-const DIA={EF:[16,20,25,32],EC:[16,20,25,32],EV:[32,40,50,63,75,90,100,110,125]};
-const DEFDIA={EF:20,EC:20,EV:100};
+const DIA={EF:[16,20,25,32,40,50],EC:[16,20,25,32],EV:[32,40,50,63,75,90,110,125,160]};
+const DEFDIA={EF:20,EC:20,EV:110};
+const MATS=['PER','Multicouche','PEHD'];const pmat=pp=>pp.net==='EV'?'PVC':(pp.mat||PJ.info.mat||'PER');
 const STROKE='#33393f';
 
 /* ---------- Bibliothèque d'appareils (dimensions en mètres) ---------- */
@@ -219,46 +220,46 @@ const P=(id,net,x,y,dia,o={})=>Object.assign({id,net,x,y,dia},o);
 const DEFS={
  wc:{name:'WC',cat:'Sanitaires',w:.38,h:.68,
    draw:()=>RR(-.19,-.34,.38,.14,.02)+`<path d="M-.17 -.2 L-.17 -.05 Q-.17 .34 0 .34 Q.17 .34 .17 -.05 L.17 -.2 Z" fill="#fff" fill-opacity=".8" stroke="${STROKE}" stroke-width="1.3"/>`+EE(0,.07,.1,.17),
-   ports:[P('ef','EF',-.13,-.34,16),P('ev','EV',0,-.13,100)],
+   ports:[P('ef','EF',-.13,-.34,16),P('ev','EV',0,-.13,110)],
    acc:{ef:"Robinet d'arrêt WC",ev:'Pipe WC'}},
  lavabo:{siphon:true,name:'Lavabo',cat:'Sanitaires',w:.6,h:.45,
    draw:()=>RR(-.3,-.225,.6,.45,.08)+EE(0,.02,.2,.14)+CN(0,.03,.015)+LN(0,-.225,0,-.13,1.3),
-   ports:[P('ec','EC',-.08,-.225,16),P('ef','EF',.08,-.225,16),P('ev','EV',0,-.1,32)],
+   ports:[P('ec','EC',-.08,-.225,16),P('ef','EF',.08,-.225,16),P('ev','EV',0,-.1,50)],
    acc:{ef:"Robinet d'arrêt",ec:"Robinet d'arrêt",ev:'Siphon lavabo'}},
  vasque2:{siphon:true,name:'Double vasque',cat:'Sanitaires',w:1.2,h:.5,
    draw:()=>RR(-.6,-.25,1.2,.5,.05)+EE(-.3,.03,.2,.14)+EE(.3,.03,.2,.14)+CN(-.3,.04,.015)+CN(.3,.04,.015)+LN(-.3,-.25,-.3,-.14,1.3)+LN(.3,-.25,.3,-.14,1.3),
-   ports:[P('ec','EC',-.1,-.25,16),P('ef','EF',.1,-.25,16),P('ev','EV',0,-.12,40)],
+   ports:[P('ec','EC',-.1,-.25,16),P('ef','EF',.1,-.25,16),P('ev','EV',0,-.12,50)],
    acc:{ef:"Robinet d'arrêt (×2)",ec:"Robinet d'arrêt (×2)",ev:'Siphon double vasque'}},
  douche:{siphon:true,name:'Douche',cat:'Sanitaires',w:.9,h:.9,
    draw:it=>it.style==='ital'?RN(-.45,-.45,.9,.9,0,'stroke-dasharray="6 4"')+RN(-.05,-.05,.1,.1)+LN(-.05,-.05,.05,.05,.6)+LN(.05,-.05,-.05,.05,.6):RR(-.45,-.45,.9,.9,.02)+LN(-.45,-.45,.45,.45,.6)+LN(.45,-.45,-.45,.45,.6)+RN(-.05,-.05,.1,.1),
-   ports:[P('ec','EC',-.15,-.45,16),P('ef','EF',.15,-.45,16),P('ev','EV',0,0,40)],
+   ports:[P('ec','EC',-.15,-.45,16),P('ef','EF',.15,-.45,16),P('ev','EV',0,0,50)],
    acc:{ef:"Robinet d'arrêt",ec:"Robinet d'arrêt",ev:'Bonde de douche siphoïde'}},
  baignoire:{siphon:true,name:'Baignoire',cat:'Sanitaires',w:1.7,h:.75,
    draw:()=>RR(-.85,-.375,1.7,.75,.06)+RN(-.78,-.3,1.56,.6,.25)+CN(-.65,0,.025),
-   ports:[P('ef','EF',-.85,-.1,16),P('ec','EC',-.85,.1,16),P('ev','EV',-.65,0,40)],
+   ports:[P('ef','EF',-.85,-.1,16),P('ec','EC',-.85,.1,16),P('ev','EV',-.65,0,50)],
    acc:{ef:"Robinet d'arrêt",ec:"Robinet d'arrêt",ev:'Vidage baignoire'}},
  bidet:{siphon:true,name:'Bidet',cat:'Sanitaires',w:.38,h:.55,
    draw:()=>`<path d="M-.17 -.27 L-.17 0 Q-.17 .28 0 .28 Q.17 .28 .17 0 L.17 -.27 Z" fill="#fff" fill-opacity=".8" stroke="${STROKE}" stroke-width="1.3"/>`+EE(0,.02,.1,.15)+CN(0,-.17,.02),
-   ports:[P('ec','EC',-.08,-.27,16),P('ef','EF',.08,-.27,16),P('ev','EV',0,-.05,32)],
+   ports:[P('ec','EC',-.08,-.27,16),P('ef','EF',.08,-.27,16),P('ev','EV',0,-.05,50)],
    acc:{ef:"Robinet d'arrêt",ec:"Robinet d'arrêt",ev:'Siphon bidet'}},
  evier:{siphon:true,name:'Évier 2 bacs',cat:'Cuisine & buanderie',w:1.2,h:.6,
    draw:()=>RR(-.6,-.3,1.2,.6,.03)+RN(-.55,-.24,.42,.48,.05)+RN(-.09,-.24,.3,.48,.05)+[-.18,-.09,0,.09,.18].map(y=>LN(.27,y,.55,y,.6)).join('')+CN(-.34,0,.02)+CN(.06,0,.02),
-   ports:[P('ec','EC',-.25,-.3,16),P('ef','EF',-.12,-.3,16),P('ev','EV',-.14,-.05,40)],
+   ports:[P('ec','EC',-.25,-.3,16),P('ef','EF',-.12,-.3,16),P('ev','EV',-.14,-.05,50)],
    acc:{ef:"Robinet d'arrêt",ec:"Robinet d'arrêt",ev:'Siphon évier'}},
  ll:{siphon:true,name:'Lave-linge',cat:'Cuisine & buanderie',w:.6,h:.6,
    draw:()=>RR(-.3,-.3,.6,.6,.03)+CN(0,.03,.2)+CN(0,.03,.15),
-   ports:[P('ef','EF',-.15,-.3,16),P('ev','EV',.15,-.3,40)],
+   ports:[P('ef','EF',-.15,-.3,16),P('ev','EV',.15,-.3,50)],
    acc:{ef:'Robinet machine à laver',ev:'Siphon machine à laver'}},
  bac:{siphon:true,name:'Bac à laver',cat:'Cuisine & buanderie',w:.6,h:.5,
    draw:()=>RR(-.3,-.25,.6,.5,.03)+RN(-.25,-.2,.5,.4,.04)+CN(0,.05,.02),
-   ports:[P('ef','EF',-.08,-.25,16),P('ev','EV',0,.05,40)],
+   ports:[P('ef','EF',-.08,-.25,16),P('ev','EV',0,.05,50)],
    acc:{ef:"Robinet d'arrêt",ev:'Siphon bac'}},
  robinet:{name:'Robinet de puisage',cat:'Cuisine & buanderie',w:.16,h:.16,
    draw:()=>CC(0,0,.07)+LN(-.05,0,.05,0,1.3)+LN(0,-.05,0,.05,1.3),
    ports:[P('ef','EF',0,0,16)],acc:{ef:'Robinet de puisage'}},
  siphonsol:{name:'Siphon de sol',cat:'Cuisine & buanderie',w:.16,h:.16,
    draw:()=>RR(-.08,-.08,.16,.16)+LN(-.08,-.08,.08,.08,.7)+LN(.08,-.08,-.08,.08,.7),
-   ports:[P('ev','EV',0,0,40)],acc:{ev:'Siphon de sol'}},
+   ports:[P('ev','EV',0,0,50)],acc:{ev:'Siphon de sol'}},
  chauffe:{name:'Chauffe-eau',cat:'Production & distribution',w:.46,h:.46,
    draw:()=>CC(0,0,.23)+CN(0,0,.19),
    ports:[P('ef','EF',-.1,-.21,16,{role:'Entrée EF'}),P('ec','EC',.1,-.21,16,{role:'Sortie EC'})],
@@ -270,7 +271,7 @@ const DEFS={
    acc:{}},
  compteur:{name:'Compteur / arrivée',cat:'Production & distribution',w:.3,h:.16,
    draw:()=>`<rect x="-.15" y="-.08" width=".3" height=".16" rx=".02" fill="#E6F1FB" stroke="#378ADD" stroke-width="1.6"/>`,
-   ports:[P('out','EF',.15,0,25,{multi:true,role:'Départ'})],acc:{out:"Robinet d'arrêt général"}},
+   ports:[P('out','EF',.15,0,32,{multi:true,role:'Départ'})],acc:{out:"Robinet d'arrêt général"}},
  cuve:{name:'Cuve PE / bâche',cat:'Production & distribution',w:1.2,h:1.2,
    draw:()=>`<circle cx="0" cy="0" r=".6" fill="#fff" fill-opacity=".8" stroke="#378ADD" stroke-width="1.6"/><circle cx="0" cy="0" r=".52" fill="none" stroke="#378ADD" stroke-width="1" stroke-dasharray="4 3"/>`,
    ports:[P('out','EF',0,.6,25,{multi:true,role:'Départ'})],acc:{out:'Vanne de sortie cuve'}},
@@ -279,19 +280,19 @@ const DEFS={
    ports:it=>[P('c',it.net||'EF',0,0,20,{multi:true})],acc:{}},
  chute:{name:'Chute EU/EV',cat:'Assainissement',w:.16,h:.16,riser:true,
    draw:()=>`<circle cx="0" cy="0" r=".08" fill="#F1EFE8" stroke="#444441" stroke-width="1.8"/>`+`<circle cx="0" cy="0" r=".03" fill="#444441"/>`,
-   ports:[P('c','EV',0,0,100,{multi:true})],acc:{}},
+   ports:[P('c','EV',0,0,110,{multi:true})],acc:{}},
  regard:{name:'Regard',cat:'Assainissement',w:.5,h:.5,
    draw:()=>RR(-.25,-.25,.5,.5)+RN(-.19,-.19,.38,.38)+LN(-.19,-.19,.19,.19,.6)+LN(.19,-.19,-.19,.19,.6),
-   ports:[P('c','EV',0,0,100,{multi:true})],acc:{}},
+   ports:[P('c','EV',0,0,110,{multi:true})],acc:{}},
  regardsiph:{name:'Regard siphoïde',cat:'Assainissement',w:.5,h:.5,
    draw:()=>RR(-.25,-.25,.5,.5)+RN(-.19,-.19,.38,.38)+S('M-.11 -.06 L-.11 .02 Q-.11 .11 0 .11 Q.11 .11 .11 .02 L.11 -.06'),
-   ports:[P('c','EV',0,0,100,{multi:true})],acc:{}},
+   ports:[P('c','EV',0,0,110,{multi:true})],acc:{}},
  fosse:{name:'Fosse septique',cat:'Assainissement',w:2,h:1.2,
    draw:()=>RR(-1,-.6,2,1.2)+RN(-.94,-.54,1.88,1.08)+LN(.3,-.54,.3,.54,1),
-   ports:[P('in','EV',-1,0,100,{multi:true,role:'Entrée'}),P('out','EV',1,0,100,{role:'Sortie'})],acc:{}},
+   ports:[P('in','EV',-1,0,160,{multi:true,role:'Entrée'}),P('out','EV',1,0,125,{role:'Sortie'})],acc:{}},
  puisard:{name:'Puisard / puits perdu',cat:'Assainissement',w:1.5,h:1.5,
    draw:()=>CC(0,0,.75)+CN(0,0,.65,'stroke-dasharray="5 3"'),
-   ports:[P('in','EV',-.75,0,100,{multi:true,role:'Entrée'})],acc:{}}
+   ports:[P('in','EV',-.75,0,125,{multi:true,role:'Entrée'})],acc:{}}
 };
 DEFS.nourriceEC=Object.assign({},DEFS.nourrice,{name:'Nourrice EC',alias:'nourrice',net:'EC'});
 const LABELS={regard:'R',regardsiph:'RS',chute:'Ch.',colonne:'Col.',fosse:'F.S.',puisard:'P.P.',nourrice:'N',chauffe:'CE'};
@@ -390,7 +391,7 @@ function itemLabel(it,fsx,placed,minFs=0){
     else if(it.type==='cuve'){lines=['Cuve'];fs=m*.16;col=NETS.EF.dk}
     else if(it.type==='fosse'){lines=[it.label||'F.S.'];fs=Math.min(.22,m*.2)}
     else if(it.type==='puisard'){lines=[it.label||'P.P.'];fs=m*.15}
-    else{lines=[it.label||LABELS[it.type]];fs=m*.22;box=true}
+    else{lines=[it.label||LABELS[it.type],`${Math.round(sz.w*100)} x ${Math.round(sz.h*100)}`];fs=m*.17;box=true}
     fs=Math.max(fs,minFs);const lh=fs*1.1,y0=it.y-(lines.length-1)*lh/2+fs*.36;let o='';
     if(box){const w=Math.max(...lines.map(l=>l.length))*fs*.62+fs*.5,h=fs*1.35;o+=`<rect x="${it.x-w/2}" y="${it.y-h/2}" width="${w}" height="${h}" fill="#fff" stroke="none"/>`}
     lines.forEach((l,i)=>o+=`<text x="${it.x}" y="${y0+i*lh}" font-size="${fs}" fill="${col}" text-anchor="middle" font-family="Arial" pointer-events="none">${esc(l)}</text>`);
@@ -404,7 +405,7 @@ function itemLabel(it,fsx,placed,minFs=0){
   return `<text x="${it.x}" y="${ty}" font-size="${fs}" fill="#1d2733" text-anchor="middle" font-family="Arial">${esc(t)}</text>`;
 }
 function pipeColor(pp){return NETS[pp.net]}
-function labelText(pp){const mat=pp.net==='EV'?'PVC':(PJ.info.mat||'PER');return `${mat} Ø${pp.dia}`+(pp.net==='EV'?` · ${String(pp.slope??2).replace('.',',')} %`:'')}
+function labelText(pp){return pp.net==='EV'?`PVC ${pp.dia} · ${String(pp.slope??2).replace('.',',')} %`:`${pmat(pp)} ø ${pp.dia}`}
 function footAABB(it,pad=0){const s=sizeOf(it),a=(it.rot||0)*Math.PI/180,c=Math.abs(Math.cos(a)),si=Math.abs(Math.sin(a));const w=s.w*c+s.h*si,h=s.w*si+s.h*c;return{x0:it.x-w/2-pad,y0:it.y-h/2-pad,x1:it.x+w/2+pad,y1:it.y+h/2+pad}}
 function labelsSVG(pipes,items,fs){
   const obs=items.map(it=>footAABB(it,fs*.2)),placed=[];let out='';
@@ -694,7 +695,7 @@ function pipeClick(p,e){
     const s=findSnap(p,null);
     let net=curNet,from=null,pt=p,dia=null;
     if(s&&s.port){net=s.pd.net;from=s.port;pt=s.pt;if(!s.pd.multi)dia=s.pd.dia;curNet=net;renderLeft()}
-    else if(s&&s.pipe){net=s.pp.net;from=s.pipe;pt=s.pt;dia=net==='EV'?40:16}
+    else if(s&&s.pipe){net=s.pp.net;from=s.pipe;pt=s.pt;dia=net==='EV'?50:16}
     draft={net,pts:[{x:pt.x,y:pt.y}],from,dia,preview:null};setHint(hintFor());renderWorld();return;
   }
   const last=draft.pts[draft.pts.length-1];
@@ -715,7 +716,9 @@ function finishPipe(){
   if(pts.length>=2){
     pushUndo();
     const pp={id:uid(),lv:LV,net:draft.net,pts,from:draft.from||null,to:draft.to||null,dia:draft.dia||DEFDIA[draft.net]};
-    if(pp.net==='EV')pp.slope=pp.dia>=90?1.5:2;
+    if(pp.net==='EV')pp.slope=2;
+    if(pp.net==='EF'&&pp.from&&pp.from.item){const it=PJ.items.find(i=>i.id===pp.from.item);if(it&&(it.type==='compteur'||it.type==='cuve'))pp.mat='PEHD'}
+    if(pp.net!=='EV'&&!DIA[pp.net].includes(pp.dia))pp.dia=DEFDIA[pp.net];
     PJ.pipes.push(pp);save();
   }
   draft=null;snapI=null;setHint(hintFor());renderWorld();if(!sel)renderProps();
@@ -994,10 +997,11 @@ function renderProps(){
     el.innerHTML=h;return;
   }
   if(pp){
-    const L=plen(pp),mat=pp.net==='EV'?'PVC':(PJ.info.mat||'PER');
+    const L=plen(pp),mat=pmat(pp);
     let h=`<h3 style="margin-top:0">Tuyau — ${NETS[pp.net].name}</h3>
       <table><tr><td>Matériau</td><td class="n">${mat}</td></tr><tr><td>Longueur</td><td class="n">${fmt(L)} m</td></tr><tr><td>Coudes</td><td class="n">${elbows(pp).length}</td></tr>
       ${pp.net==='EV'?`<tr><td>Dénivelé</td><td class="n">${fmt(L*(pp.slope??2)/100)} m</td></tr>`:''}</table>
+      ${pp.net!=='EV'?`<label>Matériau</label><select onchange="setPipe('mat',this.value)">${MATS.map(m=>`<option ${m===pmat(pp)?'selected':''}>${m}</option>`).join('')}</select>`:''}
       <label>Diamètre (mm)</label><select onchange="setPipe('dia',+this.value)">${DIA[pp.net].map(v=>`<option ${v==pp.dia?'selected':''}>${v}</option>`).join('')}</select>
       <label>Réseau</label><select onchange="setPipe('net',this.value)" ${pp.from||pp.to?'disabled title="Détachez le tuyau pour changer de réseau"':''}>${Object.keys(NETS).map(n=>`<option value="${n}" ${n===pp.net?'selected':''}>${NETS[n].name}</option>`).join('')}</select>`;
     if(pp.net==='EV')h+=`<label>Pente (%)</label><select onchange="setPipe('slope',+this.value)">${[.5,1,1.5,2,2.5,3,4,5].map(v=>`<option value="${v}" ${v==(pp.slope??2)?'selected':''}>${String(v).replace('.',',')} %</option>`).join('')}</select>${(pp.slope??2)<1?'<p class="hint" style="color:#a2520d">Pente faible : 1 % minimum conseillé.</p>':''}`;
@@ -1032,10 +1036,10 @@ function elbows(pp){const a=[];for(let i=1;i<pp.pts.length-1;i++){const u=pp.pts
 function metre(){
   const elev=elevations(),mat=PJ.info.mat||'PER',marg=(PJ.info.marge??10)/100;
   const tubes={},fit={},app={},acc={},ouv={};
-  const tkey=(net,dia)=>(net==='EV'?'PVC':mat)+'|'+dia+'|'+net;
-  const addT=(net,dia,lv,l)=>{const k=tkey(net,dia);tubes[k]=tubes[k]||{net,dia,mat:net==='EV'?'PVC':mat,by:{},vert:0};if(lv==='vert')tubes[k].vert+=l;else tubes[k].by[lv]=(tubes[k].by[lv]||0)+l};
-  const addF=(name,net,dia,n=1)=>{const k=name+'|'+(net==='EV'?'PVC':mat)+' Ø'+dia;fit[k]=(fit[k]||0)+n};
-  PJ.pipes.forEach(pp=>{addT(pp.net,pp.dia,pp.lv,plen(pp));
+  const tkey=(net,dia,m)=>(net==='EV'?'PVC':(m||mat))+'|'+dia+'|'+net;
+  const addT=(net,dia,lv,l,m)=>{const mm=net==='EV'?'PVC':(m||mat),k=tkey(net,dia,mm);tubes[k]=tubes[k]||{net,dia,mat:mm,by:{},vert:0};if(lv==='vert')tubes[k].vert+=l;else tubes[k].by[lv]=(tubes[k].by[lv]||0)+l};
+  const addF=(name,net,dia,n=1,m)=>{const k=name+'|'+(net==='EV'?'PVC':(m||mat))+' Ø'+dia;fit[k]=(fit[k]||0)+n};
+  PJ.pipes.forEach(pp=>{addT(pp.net,pp.dia,pp.lv,plen(pp),pmat(pp));
     elbows(pp).forEach(d=>{let n;if(pp.net==='EV')n=d>92?`Coude non standard ${Math.round(d)}°`:(comName(d)||`Coude non standard ${Math.round(d)}°`);else n=mat==='PER'?'Coude / cintrage':(d<60?'Coude 45°':'Coude 90°');addF(n,pp.net,pp.dia)});
     ['from','to'].forEach(k=>{const r=pp[k];if(!(r&&r.pipe))return;const t=PJ.pipes.find(q=>q.id===r.pipe);if(!t)return;
       if(pp.net!=='EV'){addF('Té',pp.net,Math.max(t.dia,pp.dia));return}
@@ -1056,7 +1060,7 @@ function metre(){
     const idx=g.map(i=>PJ.levels.findIndex(l=>l.id===i.lv)).filter(i=>i>=0).sort((a,b)=>a-b);if(!idx.length)return;
     const i0=idx[0],i1=idx[idx.length-1];let L=0;for(let i=i0;i<i1;i++)L+=+PJ.levels[i].h||3;
     if(it.type==='chute'&&it.vent)L+=(+PJ.levels[i1].h||3)+.5;
-    const dia=(it.dia&&it.dia.c)||(it.type==='chute'?100:20);
+    const dia=(it.dia&&it.dia.c)||(it.type==='chute'?110:20);
     if(L>0)addT(net,dia,'vert',L);
     if(it.type==='chute'){const low=g.find(i=>PJ.levels.findIndex(l=>l.id===i.lv)===i0);if(low&&conns(low.id,'c')>0)addF('Coude 45° (pied de chute)','EV',dia,2)}
     if(it.type==='chute'){ouv['Chute EU/EV']=(ouv['Chute EU/EV']||0)+1;if(it.vent)acc['Chapeau de ventilation Ø'+dia]=(acc['Chapeau de ventilation Ø'+dia]||0)+1;if(L>0)acc['Tampon de dégorgement Ø'+dia]=(acc['Tampon de dégorgement Ø'+dia]||0)+1}
@@ -1218,7 +1222,7 @@ function renderNew(){const v=id=>$(id)?$(id).value:'';const nm=v('#np_name'),cl=
 async function newProject(){
   const name=$('#np_name').value.trim();if(!name){$('#npErr').textContent='Donnez un nom au projet.';$('#np_name').focus();return}
   const levels=[];for(let i=0;i<=NP.top;i++)levels.push({id:uid(),name:i?'R+'+i:'RDC',h:3,plan:null});
-  const p={id:uid(),conv:2,created:Date.now(),updated:Date.now(),info:{name,client:$('#np_client').value.trim(),lieu:$('#np_lieu').value.trim(),mat:NP.mat,marge:10},levels,items:[],pipes:[]};
+  const p={id:uid(),conv:3,created:Date.now(),updated:Date.now(),info:{name,client:$('#np_client').value.trim(),lieu:$('#np_lieu').value.trim(),mat:NP.mat,marge:10},levels,items:[],pipes:[]};
   const f=NP.file;await dbPut(p);closeModal();
   if(f){openProject(p,'plan');await loadPlanFile(f,true)}else openProject(p,'trace');
 }
@@ -1234,7 +1238,8 @@ async function importJSON(inp){const f=inp.files[0];if(!f)return;try{const p=JSO
 function loadLogo(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const img=new Image();img.onload=()=>{const c=document.createElement('canvas'),s=Math.min(1,400/Math.max(img.width,img.height));c.width=img.width*s;c.height=img.height*s;c.getContext('2d').drawImage(img,0,0,c.width,c.height);setLogo(c.toDataURL('image/png'))};img.src=r.result};r.readAsDataURL(f);inp.value=''}
 function setLogo(v){try{if(v)localStorage.setItem('ap_logo',v);else localStorage.removeItem('ap_logo')}catch(e){}openSettings()}
 function openProject(p,st){
-  PJ=p;PJ.info.marge=PJ.info.marge??10;if(!PJ.conv){PJ.items.forEach(it=>{if(CONVT.includes(it.type))it.oldConv=true});PJ.conv=2}LV=p.levels[0].id;UNDO=[];REDO=[];sel=null;draft=null;tool='select';srcCache={};libQ='';
+  PJ=p;PJ.info.marge=PJ.info.marge??10;if(!PJ.conv){PJ.items.forEach(it=>{if(CONVT.includes(it.type))it.oldConv=true});PJ.conv=2}
+  if(PJ.conv<3){const M={32:50,40:50,100:110};PJ.pipes.forEach(pp=>{if(pp.net==='EV'&&M[pp.dia])pp.dia=M[pp.dia]});PJ.items.forEach(it=>{if(it.dia)Object.keys(it.dia).forEach(k=>{if(M[it.dia[k]])it.dia[k]=M[it.dia[k]]})});PJ.conv=3}LV=p.levels[0].id;UNDO=[];REDO=[];sel=null;draft=null;tool='select';srcCache={};libQ='';
   p.levels.forEach(l=>{if(l.plan)srcCache[l.id]=l.plan.src;autoConnect(l.id)});syncPipes();
   $('#home').classList.add('hide');
   step=st||(p.items.length?'trace':'plan');renderAll.fitted=false;renderAll();
