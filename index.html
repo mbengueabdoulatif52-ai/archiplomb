@@ -502,13 +502,18 @@ function issues(lid){const out=[];
     if(f&&t&&!f.multi&&!t.multi)out.push({pt:pp.pts[n-1],msg:'Évacuation raccordée à la sortie d’un autre appareil : la raccorder à un collecteur, une chute ou un regard',pipe:pp.id});
     ['from','to'].forEach(k=>{const p=portInfo(pp[k]);if(p&&!p.multi&&pp.dia<p.dia)out.push({pt:k==='to'?pp.pts[n-1]:pp.pts[0],msg:`Tuyau Ø${pp.dia} sur une sortie Ø${p.dia}`,pipe:pp.id})});
     ['from','to'].forEach(k=>{const r=pp[k];if(!(r&&r.pipe))return;const tg=PJ.pipes.find(q=>q.id===r.pipe);if(!tg)return;const jp=k==='to'?pp.pts[n-1]:pp.pts[0];
+      const J=juncInfo(pp,k);if(J&&J.end){const fp=flowPts(pp),ft=flowPts(tg),pIn=dist(fp[fp.length-1],jp)<.07,tIn=dist(ft[ft.length-1],jp)<.07;
+        if(pIn===tIn)out.push({pt:jp,msg:'Sens d’écoulement à vérifier : les deux tuyaux '+(pIn?'arrivent':'partent')+' au même point',pipe:pp.id});
+        else{const upP=pIn?pp:tg,dnP=pIn?tg:pp;if(dnP.dia<upP.dia)out.push({pt:jp,msg:`Un Ø${upP.dia} se poursuit en Ø${dnP.dia} : le diamètre ne doit pas diminuer vers l’aval`,pipe:dnP.id})}
+        return}
       if(tg.dia<pp.dia)out.push({pt:jp,msg:`Un Ø${pp.dia} se jette dans un Ø${tg.dia} : le collecteur doit être au moins en Ø${pp.dia}`,pipe:tg.id});
       const fp=flowPts(pp);if(dist(fp[fp.length-1],jp)>1e-3)out.push({pt:jp,msg:'Sens d’écoulement à vérifier : ce tuyau part du collecteur',pipe:pp.id});
       else if(junctionAngle(pp,tg)>100)out.push({pt:jp,msg:'Branchement à contre-courant : l’arrivée doit suivre le sens d’écoulement du collecteur',pipe:pp.id});
     });
   });
   pipesL(lid).forEach(pp=>{if(pp.net!=='EV')return;const fd=flowDir(pp),fp=flowPts(pp),down=fd.d>0?pp.to:pp.from,up=fd.d>0?pp.from:pp.to;
-    if(!down)out.push({pt:fp[fp.length-1],msg:'Évacuation sans exutoire : la terminer sur un collecteur, une chute, un regard ou la fosse',pipe:pp.id});
+    const cont=!down&&pipesL(lid).some(q=>q!==pp&&q.net==='EV'&&['from','to'].some(k=>{const r=q[k];if(!(r&&r.pipe===pp.id))return false;const e=k==='from'?q.pts[0]:q.pts[q.pts.length-1];return dist(e,fp[fp.length-1])<Math.max(.06,pp.dia/1000)}));
+    if(!down&&!cont)out.push({pt:fp[fp.length-1],msg:'Évacuation sans exutoire : la terminer sur un collecteur, une chute, un regard ou la fosse',pipe:pp.id});
     if(!up){const br=pipesL(lid).filter(q=>q!==pp&&q.net==='EV'&&((q.from&&q.from.pipe===pp.id)||(q.to&&q.to.pipe===pp.id)));
       if(br.length){const mn=Math.min(...br.map(q=>sAlong(fp,q.to&&q.to.pipe===pp.id?q.pts[q.pts.length-1]:q.pts[0])));if(mn>.1)out.push({pt:fp[0],msg:`Bout mort de ${Math.round(mn*100)} cm en amont du premier branchement`,pipe:pp.id})}}
   });
@@ -1104,6 +1109,12 @@ function toggleRiserLevel(lid,on){const it=selItem();pushUndo();
   save();renderProps()}
 
 /* ---------- Métré ---------- */
+function juncInfo(pp,k){const r=pp[k];if(!(r&&r.pipe))return null;const tg=PJ.pipes.find(q=>q.id===r.pipe);if(!tg)return null;
+  const jp=k==='from'?pp.pts[0]:pp.pts[pp.pts.length-1],nb=k==='from'?pp.pts[1]:pp.pts[pp.pts.length-2],n=tg.pts.length,tol=Math.max(.06,tg.dia/1000);
+  const e0=dist(jp,tg.pts[0])<tol,e1=dist(jp,tg.pts[n-1])<tol;
+  if(e0||e1){const tn=e0?tg.pts[1]:tg.pts[n-2],a=Math.atan2(nb.y-jp.y,nb.x-jp.x),b=Math.atan2(tn.y-jp.y,tn.x-jp.x);let d=Math.abs(a-b)*180/Math.PI;if(d>180)d=360-d;
+    return{end:true,tg,jp,nb,tn,dev:180-d,key:[pp.id,tg.id].sort().join('|')}}
+  return{end:false,tg,jp,nb,key:pp.id+'>'+tg.id}}
 function elbows(pp){const a=[];for(let i=1;i<pp.pts.length-1;i++){const u=pp.pts[i-1],v=pp.pts[i],w=pp.pts[i+1];const a1=Math.atan2(v.y-u.y,v.x-u.x),a2=Math.atan2(w.y-v.y,w.x-v.x);let d=Math.abs((a2-a1)*180/Math.PI)%360;if(d>180)d=360-d;if(d>5)a.push(d)}return a}
 function metre(){
   const elev=elevations(),mat=PJ.info.mat||'PER',marg=(PJ.info.marge??10)/100;
@@ -1111,9 +1122,12 @@ function metre(){
   const tkey=(net,dia,m)=>(net==='EV'?'PVC':(m||mat))+'|'+dia+'|'+net;
   const addT=(net,dia,lv,l,m)=>{const mm=net==='EV'?'PVC':(m||mat),k=tkey(net,dia,mm);tubes[k]=tubes[k]||{net,dia,mat:mm,by:{},vert:0};if(lv==='vert')tubes[k].vert+=l;else tubes[k].by[lv]=(tubes[k].by[lv]||0)+l};
   const addF=(name,net,dia,n=1,m)=>{const k=name+'|'+(net==='EV'?'PVC':(m||mat))+' Ø'+dia;fit[k]=(fit[k]||0)+n};
-  PJ.pipes.forEach(pp=>{addT(pp.net,pp.dia,pp.lv,plen(pp),pmat(pp));
+  const seenJ=new Set();PJ.pipes.forEach(pp=>{addT(pp.net,pp.dia,pp.lv,plen(pp),pmat(pp));
     elbows(pp).forEach(d=>{let n;if(pp.net==='EV')n=d>92?`Coude non standard ${Math.round(d)}°`:(comName(d)||`Coude non standard ${Math.round(d)}°`);else n=mat==='PER'?'Coude / cintrage':(d<60?'Coude 45°':'Coude 90°');addF(n,pp.net,pp.dia)});
     ['from','to'].forEach(k=>{const r=pp[k];if(!(r&&r.pipe))return;const t=PJ.pipes.find(q=>q.id===r.pipe);if(!t)return;
+      const J=juncInfo(pp,k);if(J&&J.end){if(seenJ.has(J.key))return;seenJ.add(J.key);const D=Math.max(t.dia,pp.dia);
+        if(J.dev>5){let n;if(pp.net==='EV')n=comName(J.dev)||`Coude non standard ${Math.round(J.dev)}°`;else n=mat==='PER'?'Coude / cintrage':(J.dev<60?'Coude 45°':'Coude 90°');addF(n,pp.net,D)}
+        if(t.dia!==pp.dia)addF(`Réduction ${D}/${Math.min(t.dia,pp.dia)}`,pp.net,D);return}
       if(pp.net!=='EV'){addF('Té',pp.net,Math.max(t.dia,pp.dia));return}
       const ang=junctionAngle(pp,t);
       const nm=ang<=55?'Culotte 45°':ang<=78?'Culotte 67°30':ang<=100?'Té 87°30':'Branchement à contre-courant (à revoir)';
@@ -1207,7 +1221,7 @@ function exPipes(pipes,M,nets){let g='',over='';const tx=[];
   pipes.filter(p=>p.net!=='EV'&&nets.includes(p.net)).forEach(pp=>{const pe=pmat(pp)==='PEHD';g+=`<path d="${roundPath(pp.pts,pe?.05:.25)}" fill="none" stroke="${NETS[pp.net].color}" stroke-width="${M(pe?.7:.4)}" stroke-linecap="round" stroke-linejoin="round"/>`;
     tx.push({pp,t:`${pmat(pp)} ø ${pp.dia}`,fs:M(2),col:NAVY_T,off:M(1.6)})});
   // évacuation : tube au trait à son diamètre réel, raccords dessinés avec emboîtures, axe en trait mixte
-  const ev=pipes.filter(p=>p.net==='EV'&&nets.includes('EV')),lw=M(.2),bodies=[],socks=[],reps=[];let axes='';
+  const seenX=new Set(),ev=pipes.filter(p=>p.net==='EV'&&nets.includes('EV')),lw=M(.2),bodies=[],socks=[],reps=[];let axes='';
   const W=pp=>Math.max(M(1.1),pp.dia/1000),WC=pp=>W(pp)*1.2+M(.4),LS=pp=>Math.max(pp.dia/1000*.45,M(1.4));
   const unit=(a,b)=>{const l=Math.hypot(b.x-a.x,b.y-a.y)||1;return{x:(b.x-a.x)/l,y:(b.y-a.y)/l}};
   const sock=(v,u,off,pp)=>{const L=LS(pp),h=WC(pp)/2,nx=-u.y,ny=u.x,a={x:v.x+u.x*off,y:v.y+u.y*off},b={x:a.x+u.x*L,y:a.y+u.y*L};
@@ -1220,6 +1234,12 @@ function exPipes(pipes,M,nets){let g='',over='';const tx=[];
       reps.push({pt:v,t:`${comName(dg)||('Coude '+Math.round(dg)+'°')} Ø${pp.dia}`})}
     // tés et culottes
     ['from','to'].forEach(k=>{const r=pp[k];if(!(r&&r.pipe))return;const tg=PJ.pipes.find(q=>q.id===r.pipe);if(!tg||tg.net!=='EV')return;
+      const J=juncInfo(pp,k);if(J&&J.end){if(seenX.has(J.key))return;seenX.add(J.key);const v=J.jp,u1=unit(v,J.nb),u2=unit(v,J.tn),big=tg.dia>=pp.dia?tg:pp;
+        if(J.dev>5){const off=W(big)*.25,e=off+LS(big);bodies.push({d:`M${v.x+u1.x*e} ${v.y+u1.y*e} L${v.x} ${v.y} L${v.x+u2.x*e} ${v.y+u2.y*e}`,w:WC(big)*.86,j:'round'});sock(v,u1,off,pp);sock(v,u2,off,tg);
+          reps.push({pt:v,t:`${comName(J.dev)||('Coude '+Math.round(J.dev)+'°')} Ø${big.dia}`+(tg.dia!==pp.dia?` + réduction ${big.dia}/${Math.min(tg.dia,pp.dia)}`:'')})}
+        else{const L=LS(big);bodies.push({d:`M${v.x+u1.x*L} ${v.y+u1.y*L} L${v.x+u2.x*L} ${v.y+u2.y*L}`,w:WC(big)*.86,j:'miter'});sock(v,u1,L*.2,pp);sock(v,u2,L*.2,tg);
+          if(tg.dia!==pp.dia)reps.push({pt:v,t:`Réduction ${big.dia}/${Math.min(tg.dia,pp.dia)}`})}
+        return}
       const jp=k==='from'?pp.pts[0]:pp.pts[pp.pts.length-1],nb=k==='from'?pp.pts[1]:pp.pts[pp.pts.length-2],ns=nearestOnPipe(jp,tg);if(!ns)return;
       const u=unit(tg.pts[ns.i-1],tg.pts[ns.i]),ub=unit(jp,nb),sn=Math.max(.35,Math.abs(u.x*ub.y-u.y*ub.x)),em=WC(pp)/2/sn+M(.4),eb=WC(tg)/2/sn+M(.3);
       bodies.push({d:`M${jp.x-u.x*em} ${jp.y-u.y*em} L${jp.x+u.x*em} ${jp.y+u.y*em}`,w:WC(tg)*.86,j:'miter'});
@@ -1238,7 +1258,7 @@ function exLabels(tx,items,M,reps){const obs=items.map(it=>footAABB(it,M(.5))),p
   tx.forEach(L=>{const P=L.pp.pts,hw=(L.w||M(.6))/2+M(.4);for(let i=1;i<P.length;i++){const a=P[i-1],b=P[i],n=Math.max(1,Math.ceil(dist(a,b)/M(1)));for(let k=0;k<=n;k++)sp.push({x:a.x+(b.x-a.x)*k/n,y:a.y+(b.y-a.y)*k/n,h:hw})}});
   const hit=r=>obs.concat(pl).some(q=>r.x0<q.x1&&r.x1>q.x0&&r.y0<q.y1&&r.y1>q.y0)||sp.some(p=>p.x>r.x0-p.h&&p.x<r.x1+p.h&&p.y>r.y0-p.h&&p.y<r.y1+p.h);
   tx.forEach(L=>{const pp=L.pp,fp=L.ev?flowPts(pp):pp.pts;const segs=[];for(let i=1;i<fp.length;i++)segs.push({a:fp[i-1],b:fp[i],l:dist(fp[i-1],fp[i])});segs.sort((x,y)=>y.l-x.l);
-    const tw=L.t.length*L.fs*.58,th=L.fs*1.2;let done=false;
+    const tw=L.t.length*L.fs*.64+M(.6),th=L.fs*1.45;let done=false;
     for(const s of segs){if(done||s.l<tw*1.15)continue;const ux=(s.b.x-s.a.x)/s.l,uy=(s.b.y-s.a.y)/s.l;let an=Math.atan2(uy,ux)*180/Math.PI;const flip=an>90.01||an<-89.99;if(flip)an+=an>0?-180:180;
       const ar=an*Math.PI/180,c=Math.abs(Math.cos(ar)),si=Math.abs(Math.sin(ar)),bw=tw*c+th*si,bh=tw*si+th*c;
       for(const t0 of [.5,.35,.65])for(const sd of [-1,1]){const nx=-uy*sd,ny=ux*sd,cx=s.a.x+ux*s.l*t0+nx*L.off,cy=s.a.y+uy*s.l*t0+ny*L.off,r={x0:cx-bw/2,y0:cy-bh/2,x1:cx+bw/2,y1:cy+bh/2};
@@ -1248,7 +1268,7 @@ function exLabels(tx,items,M,reps){const obs=items.map(it=>footAABB(it,M(.5))),p
           o+=`<path d="M${ax+ux*z*1.6} ${ay+uy*z*1.6} L${ax-ux*z-uy*z} ${ay-uy*z+ux*z} L${ax-ux*z+uy*z} ${ay-uy*z-ux*z}Z" fill="${NAVY_T}"/>`;
           const sx=ax-nx*L.off,sy=ay-ny*L.off;pl.push({x0:sx-L.fs,y0:sy-L.fs*.6,x1:sx+L.fs,y1:sy+L.fs*.6});o+=`<text transform="translate(${sx} ${sy}) rotate(${an})" y="${L.fs*.3}" font-size="${L.fs*.75}" fill="${L.col}" text-anchor="middle" font-family="Arial">${String(pp.slope??2).replace('.',',')}%</text>`}}}
   });
-  (reps||[]).forEach(R=>{const fs=M(1.9),tw=R.t.length*fs*.56,th=fs*1.3,L=M(7);
+  (reps||[]).forEach(R=>{const fs=M(1.9),tw=R.t.length*fs*.62+M(.8),th=fs*1.5,L=M(7);
     for(const [dx,dy] of [1,1.6,2.4].flatMap(f=>[[1,-1],[-1,-1],[1,1],[-1,1],[1.4,-.3],[-1.4,-.3],[1.4,.3],[-1.4,.3]].map(([a,b])=>[a*f,b*f]))){const ex=R.pt.x+dx*L*.7,ey=R.pt.y+dy*L*.7,x0=dx>0?ex:ex-tw,r={x0,y0:ey-th/2,x1:x0+tw,y1:ey+th/2};if(hit(r))continue;pl.push(r);
       o+=`<path d="M${R.pt.x} ${R.pt.y} L${ex} ${ey}" stroke="#555" stroke-width="${M(.12)}" fill="none"/><circle cx="${R.pt.x}" cy="${R.pt.y}" r="${M(.35)}" fill="#555"/><text x="${dx>0?ex+M(.6):ex-M(.6)}" y="${ey+fs*.35}" font-size="${fs}" fill="#333" text-anchor="${dx>0?'start':'end'}" font-family="Arial">${esc(R.t)}</text>`;break}});
   return o}
