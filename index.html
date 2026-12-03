@@ -125,7 +125,8 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 .ptitle{display:flex;align-items:center;gap:8px;margin-bottom:10px}.ptitle h3{margin:0;flex:1;color:var(--txt);font-size:14px;text-transform:none;letter-spacing:0}
 .ibtns{display:flex;gap:6px;margin-top:12px}.ibtns button{flex:1;padding:7px}
 .banner{position:absolute;left:50%;top:48px;transform:translateX(-50%);background:#fff3e8;color:#8a4510;border:1px solid #f3c79f;border-radius:8px;padding:6px 12px;font-size:12.5px;pointer-events:none;z-index:3}
-#print{display:none}
+#print{display:none}#print.measure{display:block;position:fixed;left:-30000px;top:0}#pdfwork{position:fixed;left:-30000px;top:0;width:10px;height:10px;overflow:hidden}
+#busy{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#1B3A52;color:#fff;padding:10px 18px;border-radius:10px;font-size:14px;z-index:99;box-shadow:0 6px 20px rgba(0,0,0,.25)}
 @media (max-width:1050px){#app{grid-template-columns:50px 170px minmax(0,1fr)!important}#right{display:none}#steps button{padding:5px 8px}#lvtabs button{padding:4px 7px}}
 @media print{
   body>*{display:none!important}
@@ -159,7 +160,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 .sh .cvd{width:100%;display:grid;grid-template-columns:30mm 1fr;gap:1mm 3mm;font-size:3.2mm}
 .sh .toc{position:absolute;left:30mm;top:25mm;right:30mm;bottom:25mm;border:0.8mm double #111;padding:12mm 16mm}
 .sh .toc h1{font-size:9mm;margin:0 0 10mm;border-bottom:0.4mm solid #888;padding-bottom:3mm;font-weight:normal}
-.sh .toc ol{font-size:6mm;margin:0;padding-left:10mm}.sh .toc li{margin-bottom:5mm}.sh .toc .ti{font-size:3.6mm;margin-top:2mm}
+.sh .toc ol{font-size:6mm;margin:0;padding-left:0;list-style:none}.sh .toc li{margin-bottom:5mm}.sh .toc .ti{font-size:3.6mm;margin-top:2mm}
 .sh .toc .ti div{display:flex;gap:2mm;margin:1mm 0}.sh .toc .dots{flex:1;border-bottom:0.3mm dotted #888;margin-bottom:1mm}
 .sh .inter{position:absolute;left:30mm;top:30mm;right:30mm;bottom:30mm;border:0.8mm double #111;display:flex;align-items:center;justify-content:center;font-size:12mm}
 .pp .plan{position:absolute;left:0;top:0;right:0;bottom:44mm;display:flex;align-items:center;justify-content:center}
@@ -212,7 +213,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
   <div id="right"></div>
 </div>
 
-<div id="print"></div><style id="printcss"></style>
+<div id="print"></div><div id="pdfwork"></div><style id="printcss"></style>
 
 <script>
 const $=s=>document.querySelector(s);
@@ -1227,7 +1228,7 @@ function exLabels(tx,items,M){const obs=items.map(it=>footAABB(it,M(.5))),pl=[];
         o+=`<text transform="translate(${cx} ${cy}) rotate(${an})" y="${L.fs*.35}" font-size="${L.fs}" font-weight="bold" fill="${L.col}" text-anchor="middle" font-family="Arial">${esc(L.t)}</text>`;
         if(L.ev){const ax=s.a.x+ux*s.l*(t0+(t0<.6?.22:-.22)),ay=s.a.y+uy*s.l*(t0+(t0<.6?.22:-.22)),z=Math.min(L.w*.42,M(1.4));
           o+=`<path d="M${ax+ux*z*1.6} ${ay+uy*z*1.6} L${ax-ux*z-uy*z} ${ay-uy*z+ux*z} L${ax-ux*z+uy*z} ${ay-uy*z-ux*z}Z" fill="${NAVY_T}"/>`;
-          const sx=ax+nx*L.off,sy=ay+ny*L.off;o+=`<text transform="translate(${sx} ${sy}) rotate(${an})" y="${L.fs*.3}" font-size="${L.fs*.75}" fill="${L.col}" text-anchor="middle" font-family="Arial">${String(pp.slope??2).replace('.',',')}%</text>`}}}
+          const sx=ax-nx*L.off,sy=ay-ny*L.off;pl.push({x0:sx-L.fs,y0:sy-L.fs*.6,x1:sx+L.fs,y1:sy+L.fs*.6});o+=`<text transform="translate(${sx} ${sy}) rotate(${an})" y="${L.fs*.3}" font-size="${L.fs*.75}" fill="${L.col}" text-anchor="middle" font-family="Arial">${String(pp.slope??2).replace('.',',')}%</text>`}}}
   });return o}
 function planSVG(z,nets){const g=zWorld(z),M=mm=>mm*(z.scale/1000),L=levelOf(z.lv),items=itemsL(z.lv),pipes=pipesL(z.lv);
   const vb=`${g.x0} ${g.y0} ${g.pw} ${g.ph}`,cid='c'+z.id+nets.join('');let s=`<svg xmlns="${SVGNS}" width="${g.L.pw}mm" height="${g.L.ph}mm" viewBox="${vb}"><defs><clipPath id="${cid}"><rect x="${g.x0}" y="${g.y0}" width="${g.pw}" height="${g.ph}"/></clipPath></defs><g clip-path="url(#${cid})">`;
@@ -1236,18 +1237,18 @@ function planSVG(z,nets){const g=zWorld(z),M=mm=>mm*(z.scale/1000),L=levelOf(z.l
   items.forEach(it=>{if(it.type==='nourrice'&&!nets.includes(it.net||'EF'))return;if(it.type==='chauffe'&&!nets.includes('EC')&&!nets.includes('EF'))return;s+=exItem(it,M)});
   s+=P.g+P.over+exLabels(P.tx,items,M);
   s+='</g></svg>';return s}
-function legendHTML(nets,lid){const its=itemsL(lid),has=t=>its.some(i=>i.type===t),row=(sym,t)=>`<div class="lg"><span>${sym}</span>${t}</div>`;let h='';
-  if(nets.includes('EV')){h+=row(`<svg width="14mm" height="4mm"><rect x="0" y="1mm" width="14mm" height="2mm" fill="#DCEBFA" stroke="#185FA5" stroke-width=".8"/></svg>`,'Évacuation PVC');
-    h+=row(`<svg width="14mm" height="4mm"><rect x="5mm" y=".5mm" width="4mm" height="3mm" fill="#9FE1CB" stroke="#0F6E56" stroke-width=".6"/></svg>`,'Raccords (coudes, culottes)');
-    h+=row(`<svg width="14mm" height="4mm"><path d="M3mm 2mm" /><polygon points="12,8 20,4 20,12" fill="${NAVY_T}" transform="scale(1)"/></svg>`,'Sens de la pente');
-    h+=row(`<svg width="14mm" height="5mm"><rect x="4.5mm" y=".3mm" width="4.4mm" height="4.4mm" fill="#fff" stroke="#2C2C2A" stroke-width=".8"/><line x1="4.5mm" y1=".3mm" x2="8.9mm" y2="4.7mm" stroke="#2C2C2A" stroke-width=".5"/><line x1="8.9mm" y1=".3mm" x2="4.5mm" y2="4.7mm" stroke="#2C2C2A" stroke-width=".5"/></svg>`,'Regard');
-    if(has('chute'))h+=row(`<svg width="14mm" height="4mm"><circle cx="7mm" cy="2mm" r="1.6mm" fill="#F1EFE8" stroke="#444" stroke-width="1"/></svg>`,'Chute EU/EV')}
-  if(nets.includes('EF')){h+=row(`<svg width="14mm" height="4mm"><line x1="0" y1="2mm" x2="14mm" y2="2mm" stroke="#378ADD" stroke-width="1.6"/></svg>`,'Eau froide');
-    h+=row(`<svg width="14mm" height="4mm"><line x1="0" y1="2mm" x2="14mm" y2="2mm" stroke="#E24B4A" stroke-width="1.6"/></svg>`,'Eau chaude');
-    if(has('chauffe'))h+=row(`<svg width="14mm" height="6mm"><circle cx="7mm" cy="3mm" r="2.6mm" fill="#fff" stroke="${NAVY_T}" stroke-width="1"/><text x="7mm" y="4mm" font-size="2.6mm" font-weight="bold" fill="${NAVY_T}" text-anchor="middle" font-family="Arial">CE</text></svg>`,'Chauffe-eau');
-    if(has('nourrice'))h+=row(`<svg width="14mm" height="4mm"><rect x="3mm" y=".8mm" width="8mm" height="1.6mm" fill="#378ADD"/><rect x="4mm" y="2.4mm" width="1mm" height="1mm" fill="#378ADD"/><rect x="6.5mm" y="2.4mm" width="1mm" height="1mm" fill="#378ADD"/><rect x="9mm" y="2.4mm" width="1mm" height="1mm" fill="#378ADD"/></svg>`,'Nourrice');
-    if(has('robinet'))h+=row(`<svg width="14mm" height="4mm"><circle cx="7mm" cy="2mm" r="1.4mm" fill="#fff" stroke="#33393f" stroke-width=".8"/></svg>`,'Robinet de puisage');
-    if(has('compteur'))h+=row(`<svg width="14mm" height="4mm"><rect x="4mm" y=".6mm" width="6mm" height="2.8mm" fill="#E6F1FB" stroke="#378ADD" stroke-width=".8"/></svg>`,'Compteur / arrivée')}
+function legendHTML(nets,lid){const its=itemsL(lid),has=t=>its.some(i=>i.type===t),row=(sym,t,hh=4)=>`<div class="lg"><span><svg width="14mm" height="${hh}mm" viewBox="0 0 14 ${hh}">${sym}</svg></span>${t}</div>`;let h='';
+  if(nets.includes('EV')){h+=row(`<rect x="0" y="1" width="14" height="2" fill="#DCEBFA" stroke="#185FA5" stroke-width=".25"/>`,'Évacuation PVC');
+    h+=row(`<rect x="5" y=".5" width="4" height="3" fill="#9FE1CB" stroke="#0F6E56" stroke-width=".2"/>`,'Raccords (coudes, culottes)');
+    h+=row(`<polygon points="4.5,2 9.5,.4 9.5,3.6" fill="${NAVY_T}"/>`,'Sens de la pente');
+    h+=row(`<rect x="4.8" y=".3" width="4.4" height="4.4" fill="#fff" stroke="#2C2C2A" stroke-width=".25"/><line x1="4.8" y1=".3" x2="9.2" y2="4.7" stroke="#2C2C2A" stroke-width=".15"/><line x1="9.2" y1=".3" x2="4.8" y2="4.7" stroke="#2C2C2A" stroke-width=".15"/>`,'Regard',5);
+    if(has('chute'))h+=row(`<circle cx="7" cy="2" r="1.6" fill="#F1EFE8" stroke="#444" stroke-width=".3"/>`,'Chute EU/EV')}
+  if(nets.includes('EF')){h+=row(`<line x1="0" y1="2" x2="14" y2="2" stroke="#378ADD" stroke-width=".5"/>`,'Eau froide');
+    h+=row(`<line x1="0" y1="2" x2="14" y2="2" stroke="#E24B4A" stroke-width=".5"/>`,'Eau chaude');
+    if(has('chauffe'))h+=row(`<circle cx="7" cy="3" r="2.6" fill="#fff" stroke="${NAVY_T}" stroke-width=".3"/><text x="7" y="4" font-size="2.6" font-weight="bold" fill="${NAVY_T}" text-anchor="middle" font-family="Arial">CE</text>`,'Chauffe-eau',6);
+    if(has('nourrice'))h+=row(`<rect x="3" y=".8" width="8" height="1.6" fill="#378ADD"/><rect x="4" y="2.4" width="1" height="1" fill="#378ADD"/><rect x="6.5" y="2.4" width="1" height="1" fill="#378ADD"/><rect x="9" y="2.4" width="1" height="1" fill="#378ADD"/>`,'Nourrice');
+    if(has('robinet'))h+=row(`<circle cx="7" cy="2" r="1.4" fill="#fff" stroke="#33393f" stroke-width=".25"/>`,'Robinet de puisage');
+    if(has('compteur'))h+=row(`<rect x="4" y=".6" width="6" height="2.8" fill="#E6F1FB" stroke="#378ADD" stroke-width=".25"/>`,'Compteur / arrivée')}
   return h}
 function diamHTML(z,nets){const g=zWorld(z),inside=pp=>pp.pts.some(p=>p.x>=g.x0&&p.x<=g.x0+g.pw&&p.y>=g.y0&&p.y<=g.y0+g.ph);
   const ps=pipesL(z.lv).filter(p=>nets.includes(p.net)&&inside(p)),set=new Set();
@@ -1276,17 +1277,19 @@ function coverSheet(){const S=sheetOpen('A4','P'),c=PJ.cover||{},d=drafter(),log
    <div class="cvd"><span>Dessinateur :</span><b>${esc(d.nom)}</b><span>Mail :</span><b>${esc(d.mail)}</b><span>Tel :</span><b>${esc(d.tel)}</b></div>
   </div></div>`}
 function tocSheet(sections){const S=sheetOpen('A4','L');
-  return `<div class="sh" style="width:${S.w}mm;height:${S.h}mm;page:${S.name}"><div class="toc"><h1>PLAN DE PLOMBERIE</h1><ol>${sections.map(s=>`<li><b>${esc(s.t)}</b>${s.items.length?`<div class="ti">${s.items.map(i=>`<div><span>${esc(i.t)}</span><span class="dots"></span><span>p. ${i.p}</span></div>`).join('')}</div>`:''}</li>`).join('')}</ol></div></div>`}
+  return `<div class="sh" style="width:${S.w}mm;height:${S.h}mm;page:${S.name}"><div class="toc"><h1>PLAN DE PLOMBERIE</h1><ol>${sections.map((s,i)=>`<li><b>${i+1}. ${esc(s.t)}</b>${s.items.length?`<div class="ti">${s.items.map(i=>`<div><span>${esc(i.t)}</span><span class="dots"></span><span>p. ${i.p}</span></div>`).join('')}</div>`:''}</li>`).join('')}</ol></div></div>`}
 function interSheet(n,t){const S=sheetOpen('A4','L');return `<div class="sh" style="width:${S.w}mm;height:${S.h}mm;page:${S.name}"><div class="inter">${n}. ${esc(t)}</div></div>`}
 function metreSheet(num,total){const S=sheetOpen('A3','L');return `<div class="sh" style="width:${S.w}mm;height:${S.h}mm;page:${S.name}"><div class="in" style="left:${ZMARG}mm;top:${ZMARG}mm;width:${S.w-2*ZMARG}mm;height:${S.h-2*ZMARG}mm;padding:4mm;box-sizing:border-box"><div style="font-size:5mm;font-weight:bold;margin-bottom:4mm">MÉTRÉ PLOMBERIE — ${esc(PJ.info.name.toUpperCase())}</div>${metreHTML(true)}<div style="position:absolute;right:4mm;bottom:3mm;font-size:3mm">Planche ${num}/${total}</div></div></div>`}
 function annexSheet(a,num,total){const S=sheetOpen('A3','L');return `<div class="sh" style="width:${S.w}mm;height:${S.h}mm;page:${S.name}"><div class="in" style="left:${ZMARG}mm;top:${ZMARG}mm;width:${S.w-2*ZMARG}mm;height:${S.h-2*ZMARG}mm"><img src="${a.src}" style="position:absolute;left:2mm;top:2mm;width:calc(100% - 4mm);height:calc(100% - 16mm);object-fit:contain"><div class="cband" style="top:${S.h-2*ZMARG-12}mm;height:12mm;width:100%"><div class="bl"></div><div class="bc"><b>${esc((a.name||'Annexe').toUpperCase())}</b></div><div class="br"><span>Planche ${num}/${total}</span></div></div></div></div>`}
 /* fenêtre d'export */
 function defSel(){return{mode:'full',ev:true,al:true,cover:true,ens:true,metre:true,annex:true,lv:{},zones:{}}}
 function curSel(){PJ.exportSel=PJ.exportSel||defSel();return PJ.exportSel}
+function zoneHas(z,nets){const g=zWorld(z),x1=g.x0+g.pw,y1=g.y0+g.ph,inn=p=>p.x>=g.x0&&p.x<=x1&&p.y>=g.y0&&p.y<=y1;
+  return pipesL(z.lv).some(pp=>nets.includes(pp.net)&&pp.pts.some(inn))||itemsL(z.lv).some(it=>inn(it)&&portsOf(it).some(p=>nets.includes(p.net)))}
 function exportPlan(sel,annexes){const L=[];const full=sel.mode==='full';
   const nets=[];if(full||sel.ev)nets.push(['EV','EVACUATION','Le plan d’évacuation','ev']);if(full||sel.al)nets.push(['AL','ALIMENTATION','Le plan d’alimentation','al']);
   nets.forEach(([nk,title,inter,flag])=>{const sh=[];PJ.levels.forEach(l=>{if(!full&&sel.lv[l.id]===false)return;
-      zonesL(l.id).slice().sort((a,b)=>(b.kind==='ens')-(a.kind==='ens')).forEach(z=>{if(z.kind==='ens'){if(!(full||sel.ens))return}else{if(!full&&!sel.zones[z.id])return;if(z[flag]===false)return}sh.push({z,nets:nk==='EV'?['EV']:['EF','EC'],title})})});
+      zonesL(l.id).slice().sort((a,b)=>(b.kind==='ens')-(a.kind==='ens')).forEach(z=>{if(z.kind==='ens'){if(!(full||sel.ens))return}else{if(!full&&!sel.zones[z.id])return;if(z[flag]===false)return;if(!zoneHas(z,nk==='EV'?['EV']:['EF','EC']))return}sh.push({z,nets:nk==='EV'?['EV']:['EF','EC'],title})})});
     if(sh.length)L.push({sec:inter,sheets:sh})});
   return{secs:L,metre:full||sel.metre,annex:(full||sel.annex)&&annexes.length,cover:full||sel.cover}}
 async function openExport(preset){ensureEns();const annexes=(await kvGet('annexes'))||[];if(preset)PJ.exportSel=preset;const sel=curSel(),full=sel.mode==='full';
@@ -1299,11 +1302,11 @@ async function openExport(preset){ensureEns();const annexes=(await kvGet('annexe
   <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px"><div><label>Réseaux</label>${cb('ev',full||sel.ev,'Évacuation',full)}${cb('al',full||sel.al,'Alimentation',full)}
   <label>Pièces du dossier</label>${cb('cover',full||sel.cover,'Page de garde + sommaire',full)}${cb('ens',full||sel.ens,'Plans d’ensemble',full)}${cb('metre',full||sel.metre,'Métré',full)}${cb('annex',full||sel.annex,`Annexes (${annexes.length})`,full)}</div>
   <div><label>Niveaux et zones</label>${lvH}</div></div>
-  <div class="hint" style="margin-top:12px">${n} planche${n>1?'s':''}${pl.cover&&n?' + page de garde et sommaire':''}. Dans la fenêtre d’impression, choisissez « Enregistrer au format PDF » et laissez les marges sur « Aucune ».</div>
-  <div class="mfoot"><button class="ghost" onclick="closeModal()">Annuler</button><button class="acc" ${n?'':'disabled'} onclick="closeModal();buildExport()">Exporter</button></div>`)}
+  <div class="hint" style="margin-top:12px">${n} planche${n>1?'s':''}${pl.cover&&n?' + page de garde et sommaire':''}. Le PDF est téléchargé directement, chaque planche à son format (A4, A3, portrait ou paysage).</div>
+  <div class="mfoot"><button class="ghost" onclick="closeModal()">Annuler</button><button ${n?'':'disabled'} onclick="closeModal();buildExport('print')" title="Passe par la fenêtre d’impression du navigateur">Imprimer</button><button class="acc" ${n?'':'disabled'} onclick="closeModal();buildExport('pdf')">Télécharger le PDF</button></div>`)}
 function setSel(path,v){const s=curSel(),[a,b]=path.split('.');if(b){s[a]=s[a]||{};s[a][b]=v;if(a==='lv'&&v)zonesL(b).forEach(z=>{if(z.kind!=='ens')s.zones[z.id]=s.zones[z.id]!==false})}else s[a]=v;save();openExport()}
 function exportZone(id){const z=PJ.zones.find(q=>q.id===id);const s=defSel();s.mode='sel';s.cover=false;s.ens=false;s.metre=false;s.annex=false;s.ev=z.ev!==false;s.al=z.al!==false;PJ.levels.forEach(l=>s.lv[l.id]=l.id===z.lv);s.zones[id]=true;openExport(s)}
-async function buildExport(){const annexes=(await kvGet('annexes'))||[],sel=curSel(),pl=exportPlan(sel,annexes);
+async function buildExport(how){const annexes=(await kvGet('annexes'))||[],sel=curSel(),pl=exportPlan(sel,annexes);
   const total=pl.secs.reduce((t,s)=>t+s.sheets.length,0)+(pl.metre?1:0)+(pl.annex?annexes.length:0);
   // numérotation des pages pour le sommaire
   let page=pl.cover?2:0,num=0;const toc=[];let secN=0;const body=[];
@@ -1316,8 +1319,59 @@ async function buildExport(){const annexes=(await kvGet('annexes'))||[],sel=curS
   const css=Object.entries(PAGEC).map(([n,[w,hh]])=>`@page ${n}{size:${w}mm ${hh}mm;margin:0}`).join('');
   $('#printcss').textContent=css;$('#print').innerHTML=h;
   const imgs=[...$('#print').querySelectorAll('img')];await Promise.all(imgs.map(i=>i.complete?1:new Promise(r=>{i.onload=i.onerror=r})));
-  setTimeout(()=>window.print(),300);
+  if(how==='print'){setTimeout(()=>window.print(),300);return}
+  await savePdf();
 }
+/* PDF direct : chaque planche garde son vrai format, quel que soit le pilote d'impression */
+const PXMM=96/25.4;
+function loadJS(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
+async function pdfLibs(){if(!window.jspdf)await loadJS('lib/jspdf.umd.min.js');if(!window.svg2pdf)await loadJS('lib/svg2pdf.umd.min.js')}
+const rgbOf=c=>{const m=(c||'').match(/rgba?\(([^)]+)\)/);if(!m)return null;const v=m[1].split(',').map(parseFloat);if(v.length>3&&v[3]===0)return null;return v.slice(0,3)};
+const BAKE={};
+function bakeImg(src,gray,op){const k=src.length+':'+src.slice(-40)+gray+op;if(BAKE[k])return BAKE[k];
+  return BAKE[k]=new Promise(res=>{const im=new Image();im.onload=()=>{const sc=Math.min(1,4000/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);
+    const d=x.getImageData(0,0,c.width,c.height),a=d.data;for(let i=0;i<a.length;i+=4){let r=a[i],g=a[i+1],b=a[i+2];if(gray){r=g=b=.3*r+.59*g+.11*b}a[i]=255-(255-r)*op;a[i+1]=255-(255-g)*op;a[i+2]=255-(255-b)*op}x.putImageData(d,0,0);res(c.toDataURL('image/jpeg',.88))};im.onerror=()=>res(null);im.src=src})}
+async function imgData(src){if(/^data:image\/(png|jpe?g)/.test(src))return src;return bakeImg(src,false,1)}
+const SVGP=['fill','stroke','fill-opacity','stroke-opacity','opacity','stroke-linecap','stroke-linejoin','stroke-dasharray','font-size','font-weight','text-anchor','visibility','display'];
+async function pdfSVG(doc,el,x,y,w,h){const cl=el.cloneNode(true),A=[el,...el.querySelectorAll('*')],B=[cl,...cl.querySelectorAll('*')];
+  for(let i=0;i<A.length;i++){const a=A[i],b=B[i];if(!(a instanceof SVGElement)||a.tagName==='svg'&&i===0)continue;const cs=getComputedStyle(a);
+    if(['g','path','rect','circle','ellipse','line','polyline','polygon','text','tspan','use'].includes(a.tagName)){SVGP.forEach(k=>{let v=cs.getPropertyValue(k);if(!v)return;if(k==='stroke-dasharray'||k==='font-size')v=v.replace(/px/g,'');b.setAttribute(k,v)});
+      let sw=parseFloat(cs.strokeWidth);if(a.getAttribute('vector-effect')==='non-scaling-stroke'||cs.vectorEffect==='non-scaling-stroke'){const m=a.getScreenCTM();const k=m?Math.sqrt(Math.abs(m.a*m.d-m.b*m.c))||1:1;sw=sw/k;b.removeAttribute('vector-effect')}
+      if(!isNaN(sw))b.setAttribute('stroke-width',sw);b.removeAttribute('style');b.removeAttribute('class')}
+    if(a.tagName==='text'||a.tagName==='tspan'){b.setAttribute('font-family','helvetica')}
+    if(a.tagName==='image'){const src=a.getAttribute('href')||a.getAttribute('xlink:href');const gray=/grayscale/.test(a.getAttribute('style')||'');const op=parseFloat(cs.opacity);
+      const d=await bakeImg(src,gray,isNaN(op)?1:op);if(d){b.setAttribute('href',d);b.setAttributeNS('http://www.w3.org/1999/xlink','xlink:href',d)}b.removeAttribute('style');b.setAttribute('opacity','1')}}
+  const box=$('#pdfwork');box.appendChild(cl);doc.saveGraphicsState();doc.rect(x,y,w,h,null);doc.clip();doc.discardPath();try{await doc.svg(cl,{x,y,width:w,height:h})}finally{doc.restoreGraphicsState();cl.remove()}}
+async function pdfImg(doc,el,x,y,w,h){const nw=el.naturalWidth,nh=el.naturalHeight;if(!nw)return;let dw=w,dh=h;
+  if(getComputedStyle(el).objectFit==='contain'){const r=Math.min(w/nw,h/nh);dw=nw*r;dh=nh*r}
+  const d=await imgData(el.src);if(!d)return;doc.addImage(d,/png/.test(d.slice(0,20))?'PNG':'JPEG',x+(w-dw)/2,y+(h-dh)/2,dw,dh,undefined,'FAST')}
+function pdfText(doc,node,R){const t=node.textContent;if(!t.trim())return;const el=node.parentElement,cs=getComputedStyle(el),rg=document.createRange(),re=/\S+/g,lines=[];let m;
+  while((m=re.exec(t))){rg.setStart(node,m.index);rg.setEnd(node,m.index+m[0].length);const q=rg.getBoundingClientRect();if(!q.width)continue;
+    let L=lines.find(l=>Math.abs(l.top-q.top)<q.height*.5);if(!L){L={top:q.top,h:q.height,left:q.left,w:[]};lines.push(L)}L.w.push(m[0]);L.left=Math.min(L.left,q.left)}
+  const c=rgbOf(cs.color)||[0,0,0];doc.setTextColor(c[0],c[1],c[2]);doc.setFont('helvetica',(parseInt(cs.fontWeight)||400)>=600||cs.fontWeight==='bold'?'bold':'normal');doc.setFontSize(parseFloat(cs.fontSize)*.75);
+  lines.forEach(L=>doc.text(L.w.join(' '),(L.left-R.left)/PXMM,(L.top-R.top+L.h/2)/PXMM,{baseline:'middle'}))}
+function pdfBg(doc,el,cs,x,y,w,h){const bg=rgbOf(cs.backgroundColor);if(bg&&el.tagName!=='BODY'){doc.setFillColor(bg[0],bg[1],bg[2]);doc.rect(x,y,w,h,'F')}}
+function pdfBox(doc,el,cs,x,y,w,h){
+  [['Top',x,y,x+w,y],['Bottom',x,y+h,x+w,y+h],['Left',x,y,x,y+h],['Right',x+w,y,x+w,y+h]].forEach(([sd,x1,y1,x2,y2])=>{const bw=parseFloat(cs['border'+sd+'Width'])/PXMM,st=cs['border'+sd+'Style'];if(!bw||st==='none'||st==='hidden')return;const c=rgbOf(cs['border'+sd+'Color'])||[0,0,0];
+    doc.setDrawColor(c[0],c[1],c[2]);const inset=(v,a)=>v+a;const dx=sd==='Left'?1:sd==='Right'?-1:0,dy=sd==='Top'?1:sd==='Bottom'?-1:0;
+    const ln=(o,lw)=>{doc.setLineWidth(lw);doc.line(x1+dx*o,y1+dy*o,x2+dx*o,y2+dy*o)};
+    if(st==='dotted'||st==='dashed')doc.setLineDashPattern(st==='dotted'?[bw,bw*1.5]:[bw*3,bw*2],0);
+    if(st==='double'){ln(bw/6,bw/3);ln(bw*5/6,bw/3)}else ln(bw/2,bw);doc.setLineDashPattern([],0)})}
+async function pdfWalk(doc,el,R){const cs=getComputedStyle(el);if(cs.display==='none'||cs.visibility==='hidden')return;const r=el.getBoundingClientRect(),x=(r.left-R.left)/PXMM,y=(r.top-R.top)/PXMM,w=r.width/PXMM,h=r.height/PXMM;
+  if(el instanceof SVGSVGElement){if(w>0&&h>0)await pdfSVG(doc,el,x,y,w,h);return}
+  pdfBg(doc,el,cs,x,y,w,h);
+  if(el.tagName==='IMG'){await pdfImg(doc,el,x,y,w,h);pdfBox(doc,el,cs,x,y,w,h);return}
+  for(const n of el.childNodes){if(n.nodeType===3)pdfText(doc,n,R);else if(n.nodeType===1)await pdfWalk(doc,n,R)}
+  pdfBox(doc,el,cs,x,y,w,h)}
+async function savePdf(){const P=$('#print');busy('Préparation du PDF…');
+  try{await pdfLibs();P.classList.add('measure');const shs=[...P.querySelectorAll('.sh')];let doc=null;
+    for(let i=0;i<shs.length;i++){busy(`Génération du PDF… planche ${i+1}/${shs.length}`);await new Promise(r=>setTimeout(r,0));const sh=shs[i],R=sh.getBoundingClientRect(),w=R.width/PXMM,h=R.height/PXMM,o=w>h?'l':'p',f=[Math.min(w,h),Math.max(w,h)];
+      if(!doc)doc=new jspdf.jsPDF({unit:'mm',format:f,orientation:o,compress:true});else doc.addPage(f,o);
+      await pdfWalk(doc,sh,R)}
+    const nm=('Plomberie '+(PJ.info.name||'projet')).replace(/[\\/:*?"<>|]+/g,'').trim()+'.pdf';doc.save(nm);busy(null)}
+  catch(e){console.error(e);busy(null);alert('Le PDF n’a pas pu être généré ('+(e&&e.message||e)+'). Utilisez « Imprimer » en attendant.')}
+  finally{P.classList.remove('measure')}}
+function busy(t){let b=$('#busy');if(!t){if(b)b.remove();return}if(!b){b=document.createElement('div');b.id='busy';document.body.appendChild(b)}b.textContent=t}
 function openPdf(){openExport()}
 
 /* ---------- Projet ---------- */
